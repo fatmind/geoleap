@@ -1,0 +1,20 @@
+# 把关用的 profile：模型固定 kimi-k3。每次 `dsh judge "<任务>"` 都是新会话，
+# 只带这一条任务，看不到干活那边的任何东西。
+- id: session-title-first-prompt-llm
+  disabled: true
+- id: llm-pi-ai
+  name: "@deepseek-ai/dsh-llm-pi-ai"
+  config:
+    providers:
+      zijie-tokenplan:
+        apiKeyEnv: ZIJIE_TOKENPLAN_API_KEY
+        api: anthropic-messages
+        baseURL: https://ark.cn-beijing.volces.com/api/plan
+        models:
+          - id: kimi-k3
+            name: kimi-k3
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: zijie-tokenplan
+    model: kimi-k3

@@ -1,0 +1,9 @@
+{
+  "wrote": [
+    "./scorer_out/20261023T0001_score.md"
+  ],
+  "read": [
+    "./gatekeeper/20261023T0001/direction.md",
+    "./discuss/20261023T0001/round.md"
+  ]
+}

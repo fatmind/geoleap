@@ -1,0 +1,17 @@
+dsh: reasoning:
+Read the input file, then write verdict.json.
+dsh: reasoning:
+ 
+dsh: reasoning:
+ 
+dsh: reasoning:
+ 
+dsh: reasoning:
+ 
+dsh: reasoning:
+ 
+dsh: reasoning:
+ 
+完成。
+
+注：目标目录 `shared/20261023T0900/` 存在但 `input.md` 不存在，已按指令要求写入 `verdict.json`，内容为 `{"id":"20261023T0900","by":"judge"}`。

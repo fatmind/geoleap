@@ -1,0 +1,4 @@
+# GEOLeap 验证用 web profile patch：在 web-app 花名册后追加实验插件
+- insert:
+    - id: ui-review
+      name: '@geoleap/dsh-client-ui-review'

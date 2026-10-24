@@ -1,0 +1,7 @@
+dsh: reasoning:
+The user asks in Chinese: "Answer in one sentence: today's weekday doesn't matter, just reply the seven characters '测试输出abc123', don't use tools."
+
+So I just need to reply exactly "测试输出abc123" — seven characters. Count: 测(1)试(2)输(3)出(4)a(5)b(6)c(7)1(8)2(9)3(10)... wait, "测试输出abc123" — 测试输出 is 4 Chinese characters, abc123 is 6 characters. That's 10 characters total. Hmm, the user says "这七个字" (these seven characters) but the string is actually 10 characters. Regardless, the instruction is to reply exactly '测试输出abc123' without using tools.
+
+Just reply with that string.
+测试输出abc123

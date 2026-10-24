@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+
+# Local credentials and imported machine-specific settings
+human-test/**/home/.credentials.yaml
+human-test/**/home/settings.yaml.imported
+human-test/**/home/.anonymous-user-id
+
+# Runtime caches and locks
+human-test/**/home/storages/
+**/session.lock
+
+# Dependencies and generated caches
+node_modules
+__pycache__
+*.pyc

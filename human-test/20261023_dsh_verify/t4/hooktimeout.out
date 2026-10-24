@@ -1,0 +1,5 @@
+dsh: reasoning:
+The user says: "只回复：超时测试" which means "Only reply: timeout test".
+
+This is a very simple request. They want me to only reply with "超时测试" (timeout test). No tools needed. Just reply with that text.
+超时测试

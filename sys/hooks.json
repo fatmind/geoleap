@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash /Users/shijian/dev/open/geoleap/sys/on_tool.sh"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash /Users/shijian/dev/open/geoleap/sys/gate_stop.sh",
+            "timeout": 480000
+          }
+        ]
+      }
+    ]
+  }
+}

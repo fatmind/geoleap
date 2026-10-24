@@ -1,0 +1,3 @@
+/Users/shijian/dev/open/geoleap/human-test/20261023_dsh能力验证/t2/stop-probe.sh: line 10: /dev/tty: Device not configured
+/Users/shijian/dev/open/geoleap/human-test/20261023_dsh能力验证/t2/stop-probe.sh: line 10: /dev/tty: Device not configured
+/Users/shijian/dev/open/geoleap/human-test/20261023_dsh能力验证/t2/stop-probe.sh: line 10: /dev/tty: Device not configured

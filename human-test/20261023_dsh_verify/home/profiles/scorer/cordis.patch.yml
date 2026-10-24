@@ -1,0 +1,19 @@
+# 打分用的 profile：模型固定 glm-5.3-flash[1m]。和把关不是同一家。
+- id: session-title-first-prompt-llm
+  disabled: true
+- id: llm-pi-ai
+  name: "@deepseek-ai/dsh-llm-pi-ai"
+  config:
+    providers:
+      zijie-tokenplan:
+        apiKeyEnv: ZIJIE_TOKENPLAN_API_KEY
+        api: anthropic-messages
+        baseURL: https://ark.cn-beijing.volces.com/api/plan
+        models:
+          - id: glm-5.3-flash[1m]
+            name: glm-5.3-flash[1m]
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: zijie-tokenplan
+    model: glm-5.3-flash[1m]

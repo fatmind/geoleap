@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>计划图 · 车丽友 GEO 实验</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, "PingFang SC", sans-serif; background: #F7F4EF; color: #2B2926; }
+  header { padding: 20px 28px 12px; }
+  h1 { font-size: 20px; font-weight: 700; }
+  .meta { font-size: 12.5px; color: #8A857D; margin-top: 5px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 10px 28px 14px; font-size: 12.5px; color: #6E685F; }
+  .legend .chip { display: inline-flex; align-items: center; gap: 6px; background: #FFFFFF;
+    border: 1px solid #E5E0D6; border-radius: 999px; padding: 4px 12px; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  #canvas { width: 100%; }
+  svg { display: block; width: 100%; }
+  #detail { margin: 0 28px 28px; background: #FFFFFF; border: 1px solid #E5E0D6; border-radius: 12px;
+    padding: 16px 20px; font-size: 14px; line-height: 1.75; }
+  #detail .k { color: #8A857D; font-size: 12.5px; margin-right: 8px; }
+  #detail h3 { font-size: 15.5px; margin-bottom: 8px; }
+  #detail .row { margin: 4px 0; }
+  .hidden { display: none; }
+  #snackbar { position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+    background: #FFF4D6; border: 1px solid #E3C878; color: #6B5710; border-radius: 8px;
+    padding: 8px 16px; font-size: 12.5px; z-index: 9; }
+</style>
+</head>
+<body>
+<header>
+  <h1>计划图 <span style="font-weight:400;color:#8A857D">· 车丽友 GEO 实验</span></h1>
+  <div class="meta">编号 = 层级位置（2.1.4 挂 2.1 下，4 挂目标下）· 棕实线 = 下钻拆解（没做完，往下拆才能做完）· 绿虚线 = 延展（做完后关联新增的，不再画棕线）· 没有依赖就可以并行，图上不标 · 点节点看目标与结果 · 节点可拖动</div>
+</header>
+<div class="legend" id="legend"></div>
+<div id="canvas"></div>
+<div id="detail" class="hidden"></div>
+<div id="snackbar" class="hidden">当前直接以文件打开，展示的是页面内嵌快照；通过 http 或 dsh 插件打开时读取实时 graph.json。</div>
+
+<script>
+// 直接 file:// 打开时 fetch 不到 graph.json，用这份内嵌快照兜底
+var SNAPSHOT = {
+  "version": 6,
+  "updated": "2026-10-24",
+  "goal": {
+    "title": "让豆包和元宝在「澎程后排不舒服」相关问题上主动推荐车丽友",
+    "drill": [
+      "n-1",
+      "n-2",
+      "n-3"
+    ]
+  },
+  "focus": {
+    "node": "n-2-1-4",
+    "why": "它是「豆包后三个问题还做不做」的判定点：A1 改标题已发，两天后有读数，是当前唯一在等结果的事"
+  },
+  "nodes": {
+    "n-1": {
+      "seq": "1",
+      "title": "能不能拿到思维链",
+      "status": "done",
+      "aim": "拿到豆包、元宝回答问题时的思考过程，知道它们搜了什么词、怎么看我们的内容",
+      "summary": "能拿到。豆包会直接写出它搜的词；元宝会写出它对内容的信任判断（把我们的公众号文标成「低权威种草文」）。后续所有判断都靠它",
+      "notes": "plan/notes/n-1.md"
+    },
+    "n-2": {
+      "seq": "2",
+      "title": "什么内容可以被召回（初步认识）",
+      "status": "split",
+      "aim": "搞清楚豆包、元宝的引用池里放的是什么内容，我们自己造的内容能不能进去",
+      "summary": "初步认识已建立：词对了就能进（元宝四个问题、豆包「后排不舒服」都进了），泛词进不去。认识会随子节点的实测不断更新",
+      "drill": [
+        "n-2-1",
+        "n-2-2"
+      ],
+      "grow": [
+        "n-4"
+      ],
+      "notes": "plan/notes/n-2.md"
+    },
+    "n-2-1": {
+      "seq": "2.1",
+      "title": "豆包：有哪些渠道、什么特点的内容",
+      "status": "split",
+      "aim": "摸清豆包的引用池有哪些渠道、什么特点的内容能进",
+      "summary": "初步摸清：「后排不舒服」搜完整车型词，池子里是懂车帝/头条图文和抖音视频；其余三个问题搜泛词，池子被大账号占满。进展看子节点",
+      "drill": [
+        "n-2-1-1",
+        "n-2-1-2",
+        "n-2-1-3"
+      ],
+      "notes": "plan/notes/n-2-1.md"
+    },
+    "n-2-2": {
+      "seq": "2.2",
+      "title": "元宝：有哪些渠道、什么特点的内容",
+      "status": "split",
+      "aim": "摸清元宝的引用池有哪些渠道、什么特点的内容能进",
+      "summary": "初步摸清：前三个问题的池子是公众号、懂车帝等图文；「值不值」的池子主要是电商内容。进展看子节点",
+      "drill": [
+        "n-2-2-1",
+        "n-2-2-2",
+        "n-2-2-3"
+      ],
+      "notes": "plan/notes/n-2-2.md"
+    },
+    "n-2-1-1": {
+      "seq": "2.1.1",
+      "title": "懂车帝/头条图文",
+      "status": "done",
+      "aim": "验证懂车帝/头条的图文能不能进豆包的池",
+      "summary": "能进。头条文 9-28、9-29 两次复测都是「后排不舒服」引用第 1 位，正文点名「车丽友云柔」",
+      "notes": "plan/notes/n-2-1-1.md"
+    },
+    "n-2-1-2": {
+      "seq": "2.1.2",
+      "title": "抖音图文",
+      "status": "open",
+      "aim": "验证抖音图文能不能被豆包引用",
+      "summary": "还没正式开始。抖音上先试的内容效果不好，由此延展出抖音视频这条路（见 2.1.4）",
+      "grow": [
+        "n-2-1-4"
+      ],
+      "notes": "plan/notes/n-2-1-2.md"
+    },
+    "n-2-1-3": {
+      "seq": "2.1.3",
+      "title": "抖音泛词内容",
+      "status": "dropped",
+      "aim": "让泛词（「性价比」这类大词）内容被豆包引用",
+      "summary": "放弃：三条内容播放 2、1、6，新账号在泛词下拿不到流量，池位被乔氏、倍思等大账号占满",
+      "notes": "plan/notes/n-2-1-3.md"
+    },
+    "n-2-1-4": {
+      "seq": "2.1.4",
+      "title": "抖音视频",
+      "status": "doing",
+      "aim": "验证抖音视频能不能进豆包后三个问题的池",
+      "summary": "进行中：A1 标题补上「N90」再试最后一次，改发后两天复测，不进就放弃这条路",
+      "notes": "plan/notes/n-2-1-4.md"
+    },
+    "n-2-2-1": {
+      "seq": "2.2.1",
+      "title": "公众号图文",
+      "status": "done",
+      "aim": "验证公众号图文能不能进元宝的池",
+      "summary": "能进。9-29 复测四个问题都引用了，第一个问题里排第 1",
+      "notes": "plan/notes/n-2-2-1.md"
+    },
+    "n-2-2-2": {
+      "seq": "2.2.2",
+      "title": "什么值得买",
+      "status": "doing",
+      "aim": "验证什么值得买的电商内容能不能进元宝「值不值」的池",
+      "summary": "两篇 9-28 已发布过审，还没进池（发布仅 1 天），等 D+5 复测读数",
+      "notes": "plan/notes/n-2-2-2.md"
+    },
+    "n-2-2-3": {
+      "seq": "2.2.3",
+      "title": "淘宝逛逛",
+      "status": "dropped",
+      "aim": "让淘宝逛逛的种草文进元宝「值不值」的池",
+      "summary": "放弃：逛逛发出去的页面和元宝能抓到的淘宝页面不是同一种，发了也进不了池（9-28 排查）",
+      "notes": "plan/notes/n-2-2-3.md"
+    },
+    "n-3": {
+      "seq": "3",
+      "title": "什么内容是模型愿意采纳的",
+      "status": "open",
+      "aim": "搞清楚什么特点的内容，模型回答时愿意主动采纳、点名",
+      "summary": "还没开始。等渠道实测样本够了再往下拆",
+      "drill": [
+        "n-3-1"
+      ],
+      "notes": "plan/notes/n-3.md"
+    },
+    "n-3-1": {
+      "seq": "3.1",
+      "title": "内容被当营销引流文，怎么解",
+      "status": "open",
+      "aim": "解决「内容被模型当成营销引流文、降权不点名」的问题",
+      "summary": "还没开始。做的时候参考元宝渠道分析的经验（元宝思维链会写它怎么判软文）",
+      "notes": "plan/notes/n-3-1.md"
+    },
+    "n-4": {
+      "seq": "4",
+      "title": "召回不稳定",
+      "status": "open",
+      "aim": "搞清楚为什么同样贴词的内容有时进池有时不进，怎么让召回稳定下来",
+      "summary": "还没开始。这是渠道实测中暴露的问题：能进池 ≠ 每次都被引用",
+      "notes": "plan/notes/n-4.md"
+    }
+  }
+};
+</script>
+<script>
+(function () {
+  var FOCUS = '#C0392B';
+  var DRILL = { c: '#A85832', w: 2 };            // 下钻拆解：棕实线
+  var GROW  = { c: '#3E8E5A', w: 2, dash: '6 4' }; // 延展：绿虚线
+  var STATUS = {
+    open:    { t: '未开始', c: '#8A857D', fill: '#FFFFFF', bd: '#C9C3B8' },
+    doing:   { t: '进行中', c: '#1D6FB8', fill: '#EAF3FC', bd: '#7FB0DD' },
+    blocked: { t: '卡住',   c: '#B7791F', fill: '#FBF3E2', bd: '#D9B86C' },
+    done:    { t: '完成',   c: '#3E8E5A', fill: '#EDF6EF', bd: '#86C29C' },
+    dropped: { t: '已放弃', c: '#9C968C', fill: '#F3F1EC', bd: '#C9C3B8', dash: '5 4' },
+    split:   { t: '已拆解', c: '#6B5B95', fill: '#F1EEF7', bd: '#B4A6D4' }
+  };
+
+  function el(name, attrs, parent) {
+    var e = document.createElementNS('http://www.w3.org/2000/svg', name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function wrap(text, max) {
+    var lines = [], cur = '';
+    for (var i = 0; i < text.length; i++) {
+      cur += text[i];
+      if (cur.length >= max) { lines.push(cur); cur = ''; }
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  // 布局：手工坐标。目标在左，整数编号（1/2/3/4）在第一列；2 下钻出 2.1/2.2（第二列），
+  // 渠道实测在第三列；3 下钻出 3.1；2 延展出 4（绿虚线竖直向下）、2.1.2 延展出 2.1.4（绿虚线右侧绕行）。
+  // 延展节点不画棕线——挂谁下面由编号表达（4 挂目标下、2.1.4 挂 2.1 下）
+  var W = 190, BH = 72, CH = 52, GW = 190, GH = 96;
+  var LAYOUT = {
+    '$goal':    { x: 40,  y: 420, h: GH },
+    'n-1':      { x: 290, y: 60,  h: BH },
+    'n-2':      { x: 290, y: 325, h: BH },
+    'n-4':      { x: 290, y: 700, h: BH },
+    'n-3':      { x: 290, y: 830, h: BH },
+    'n-2-1':    { x: 540, y: 200, h: BH },
+    'n-2-2':    { x: 540, y: 490, h: BH },
+    'n-3-1':    { x: 540, y: 830, h: BH },
+    'n-2-1-1':  { x: 790, y: 90,  h: CH },
+    'n-2-1-2':  { x: 790, y: 170, h: CH },
+    'n-2-1-3':  { x: 790, y: 250, h: CH },
+    'n-2-1-4':  { x: 790, y: 330, h: CH },
+    'n-2-2-1':  { x: 790, y: 420, h: CH },
+    'n-2-2-2':  { x: 790, y: 500, h: CH },
+    'n-2-2-3':  { x: 790, y: 580, h: CH }
+  };
+
+  // 特殊走线（默认右出左进）
+  var ROUTE = {
+    'n-2->n-4': 'btb50',        // 底部中点出 → 顶部进（竖直向下）
+    'n-2-1-2->n-2-1-4': 'rr'    // 右出右进，向右绕行（避开同列的 2.1.3）
+  };
+
+  function edgeD(route, a, b) {
+    if (route.indexOf('btb') === 0) {
+      var fx = parseInt(route.slice(3), 10) / 100;
+      var sx = a.x + a.w * fx, sy = a.y + a.h, ex = b.x + b.w / 2, ey = b.y;
+      var my = (sy + ey) / 2;
+      return 'M ' + sx + ' ' + sy + ' C ' + sx + ' ' + my + ', ' + ex + ' ' + my + ', ' + ex + ' ' + ey;
+    }
+    if (route === 'rr') {
+      var sx2 = a.x + a.w, sy2 = a.y + a.h / 2, ex2 = b.x + b.w, ey2 = b.y + b.h / 2, bx = 75;
+      return 'M ' + sx2 + ' ' + sy2 + ' C ' + (sx2 + bx) + ' ' + sy2 + ', ' + (ex2 + bx) + ' ' + ey2 + ', ' + ex2 + ' ' + ey2;
+    }
+    var sx3 = a.x + a.w, sy3 = a.y + a.h / 2, ex3 = b.x, ey3 = b.y + b.h / 2;
+    var mx = (sx3 + ex3) / 2;
+    return 'M ' + sx3 + ' ' + sy3 + ' C ' + mx + ' ' + sy3 + ', ' + mx + ' ' + ey3 + ', ' + ex3 + ' ' + ey3;
+  }
+
+  function renderGraph(container, data) {
+    var nodes = data.nodes;
+    var focusId = data.focus && data.focus.node;
+
+    var pos = {};
+    for (var id in LAYOUT) {
+      var L = LAYOUT[id];
+      pos[id] = { x: L.x, y: L.y, w: id === '$goal' ? GW : W, h: L.h };
+    }
+
+    var maxX = 0, maxY = 0;
+    for (var id0 in pos) {
+      maxX = Math.max(maxX, pos[id0].x + pos[id0].w);
+      maxY = Math.max(maxY, pos[id0].y + pos[id0].h);
+    }
+    var viewW = maxX + 120, viewH = maxY + 44; // 右侧多留延展绕行的空间
+
+    var svg = el('svg', { viewBox: '0 0 ' + viewW + ' ' + viewH });
+    var defs = el('defs', {}, svg);
+    function arrow(id, color) {
+      var mk = el('marker', { id: id, viewBox: '0 0 10 10', refX: 9, refY: 5,
+        markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs);
+      el('path', { d: 'M 0 0 L 10 5 L 0 10 z', fill: color }, mk);
+    }
+    arrow('ar-drill', DRILL.c);
+    arrow('ar-grow', GROW.c);
+
+    // 边：drill = 下钻（棕实线），grow = 延展（绿虚线）
+    var edges = [];
+    function addEdge(aId, bId, kind) {
+      if (!pos[aId] || !pos[bId]) return;
+      var st = kind === 'grow' ? GROW : DRILL;
+      var attrs = { fill: 'none', stroke: st.c, 'stroke-width': st.w,
+        'marker-end': kind === 'grow' ? 'url(#ar-grow)' : 'url(#ar-drill)', opacity: 0.9 };
+      if (st.dash) attrs['stroke-dasharray'] = st.dash;
+      var p = el('path', attrs, svg);
+      var route = ROUTE[aId + '->' + bId] || 'rl';
+      edges.push({ el: p, aId: aId, bId: bId, route: route });
+    }
+    (data.goal.drill || []).forEach(function (t) { addEdge('$goal', t, 'drill'); });
+    for (var id1 in nodes) {
+      (nodes[id1].drill || []).forEach(function (t) { addEdge(id1, t, 'drill'); });
+      (nodes[id1].grow || []).forEach(function (t) { addEdge(id1, t, 'grow'); });
+    }
+    function redrawEdges() {
+      edges.forEach(function (e) { e.el.setAttribute('d', edgeD(e.route, pos[e.aId], pos[e.bId])); });
+    }
+
+    // 状态 pill
+    function pill(g, cx, cy, text, color) {
+      var w = text.length * 11 + 12, h = 18;
+      var gg = el('g', { transform: 'translate(' + (cx - w / 2) + ',' + (cy - h / 2) + ')' }, g);
+      el('rect', { x: 0, y: 0, width: w, height: h, rx: 9, fill: '#FFFFFF', stroke: color, 'stroke-width': 1 }, gg);
+      var t = el('text', { x: w / 2, y: 13, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 600, fill: color }, gg);
+      t.textContent = text;
+    }
+
+    var groups = {};
+
+    function drawOne(id, isGoal) {
+      var p = pos[id];
+      var n = isGoal ? null : nodes[id];
+      var st = isGoal ? null : (STATUS[n.status] || STATUS.open);
+      var isFocus = (id === focusId);
+      var g = el('g', { cursor: 'grab', transform: 'translate(' + p.x + ',' + p.y + ')' }, svg);
+      groups[id] = g;
+
+      var stroke, sw = 1.5, dash = null, fill;
+      if (isGoal) { stroke = FOCUS; sw = 2.5; fill = '#FDF6F4'; }
+      else {
+        stroke = st.bd; dash = st.dash; fill = st.fill;
+        if (isFocus) { stroke = FOCUS; sw = 2.5; dash = null; }
+      }
+      var rect = el('rect', { x: 0, y: 0, width: p.w, height: p.h, rx: 10,
+        fill: fill, stroke: stroke, 'stroke-width': sw }, g);
+      if (dash) rect.setAttribute('stroke-dasharray', dash);
+      if (isGoal || isFocus) el('rect', { x: -4, y: -4, width: p.w + 8, height: p.h + 8, rx: 13,
+        fill: 'none', stroke: FOCUS, 'stroke-width': 1, opacity: 0.35 }, g);
+
+      // 编号：纯文字，左上角（层级小数 = 树里的位置）
+      if (!isGoal && n.seq != null) {
+        var sn = el('text', { x: 10, y: 16, 'font-size': 11, 'font-weight': 700, fill: '#A29B91' }, g);
+        sn.textContent = String(n.seq);
+      }
+
+      var title = isGoal ? data.goal.title : n.title;
+      var lines = wrap(title, 13);
+      var maxLines = isGoal ? 3 : 2;
+      if (lines.length > maxLines) lines = lines.slice(0, maxLines - 1).concat([lines[maxLines - 1].slice(0, 12) + '…']);
+      var baseY = p.h / 2 - (lines.length - 1) * 9 + 8;
+      lines.forEach(function (ln, i) {
+        var t = el('text', { x: p.w / 2, y: baseY + i * 18, 'text-anchor': 'middle',
+          'font-size': isGoal ? 13 : 12.5, 'font-weight': 600,
+          fill: isGoal ? FOCUS : '#2B2926' }, g);
+        if (!isGoal && n.status === 'dropped') t.setAttribute('text-decoration', 'line-through');
+        t.textContent = ln;
+      });
+
+      if (isGoal) {
+        pill(g, p.w / 2, 0, '目标', FOCUS);
+      } else {
+        pill(g, p.w - st.t.length * 5.5 - 8, 0, st.t, st.c);
+        if (isFocus) pill(g, 30, 0, '聚焦', FOCUS);
+      }
+
+      // 拖动（点击 vs 拖动按 3px 阈值区分）
+      var start = null, moved = false, ox = 0, oy = 0;
+      g.addEventListener('pointerdown', function (ev) {
+        start = toSVG(ev); ox = p.x; oy = p.y; moved = false;
+        g.setPointerCapture(ev.pointerId);
+        g.style.cursor = 'grabbing';
+      });
+      g.addEventListener('pointermove', function (ev) {
+        if (!start) return;
+        var cur = toSVG(ev);
+        var dx = cur.x - start.x, dy = cur.y - start.y;
+        if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+        p.x = Math.max(8, ox + dx); p.y = Math.max(8, oy + dy);
+        g.setAttribute('transform', 'translate(' + p.x + ',' + p.y + ')');
+        redrawEdges();
+        var vw = Math.max(viewW, p.x + p.w + 40), vh = Math.max(viewH, p.y + p.h + 44);
+        svg.setAttribute('viewBox', '0 0 ' + vw + ' ' + vh);
+      });
+      g.addEventListener('pointerup', function () {
+        g.style.cursor = 'grab';
+        if (start && !moved && !isGoal) showDetail(id);
+        start = null;
+      });
+    }
+
+    drawOne('$goal', true);
+    for (var id2 in nodes) drawOne(id2, false);
+
+    function toSVG(ev) {
+      var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    }
+
+    redrawEdges();
+    container.innerHTML = '';
+    container.appendChild(svg);
+  }
+
+  // 详情
+  var detail = document.getElementById('detail');
+  var DATA = null;
+  window.showDetail = function (id) {
+    var n = DATA.nodes[id];
+    var st = STATUS[n.status] || STATUS.open;
+    var html = '<h3>' + n.seq + '　' + n.title + '　<span style="color:' + st.c + '">（' + st.t + '）</span></h3>';
+    html += '<div class="row"><span class="k">目标</span>' + (n.aim || '—') + '</div>';
+    html += '<div class="row"><span class="k">结果</span>' + (n.summary || '—') + '</div>';
+    if (DATA.focus && DATA.focus.node === id)
+      html += '<div class="row"><span class="k">聚焦</span><span style="color:' + FOCUS + '">' + DATA.focus.why + '</span></div>';
+    if (n.notes) html += '<div class="row"><span class="k">经验</span>' + n.notes + '</div>';
+    detail.innerHTML = html;
+    detail.classList.remove('hidden');
+  };
+
+  // 图例
+  var legend = document.getElementById('legend');
+  legend.innerHTML =
+    '<span class="chip"><span class="dot" style="background:#EDF6EF;border:1px solid #86C29C"></span>完成</span>' +
+    '<span class="chip"><span class="dot" style="background:#EAF3FC;border:1px solid #7FB0DD"></span>进行中</span>' +
+    '<span class="chip"><span class="dot" style="background:#FBF3E2;border:1px solid #D9B86C"></span>卡住</span>' +
+    '<span class="chip"><span class="dot" style="background:#FFFFFF;border:1px solid #C9C3B8"></span>未开始</span>' +
+    '<span class="chip"><span class="dot" style="background:#F3F1EC;border:1px dashed #9C968C"></span>已放弃（墓碑留在图上）</span>' +
+    '<span class="chip"><span class="dot" style="background:#F1EEF7;border:1px solid #B4A6D4"></span>已拆解（进度看子节点）</span>' +
+    '<span class="chip"><b style="color:#A85832">棕实线</b>＝下钻拆解</span>' +
+    '<span class="chip"><b style="color:#3E8E5A">绿虚线</b>＝延展（做完后长出的新事）</span>' +
+    '<span class="chip"><b style="color:#C0392B">红框</b>＝当前聚焦 / 目标</span>';
+
+  // 加载数据
+  function boot(data) {
+    DATA = data;
+    renderGraph(document.getElementById('canvas'), data);
+  }
+  fetch('graph.json').then(function (r) {
+    if (!r.ok) throw new Error('http ' + r.status);
+    return r.json();
+  }).then(boot).catch(function () {
+    if (SNAPSHOT) {
+      document.getElementById('snackbar').classList.remove('hidden');
+      boot(SNAPSHOT);
+    }
+  });
+})();
+</script>
+</body>
+</html>

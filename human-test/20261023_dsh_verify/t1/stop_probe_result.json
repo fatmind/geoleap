@@ -1,0 +1,16 @@
+{
+  "hook_event_name": "Stop",
+  "keys": [
+    "cwd",
+    "hook_event_name",
+    "session_id",
+    "stop_hook_active",
+    "transcript_path"
+  ],
+  "transcript_path": "",
+  "stop_hook_active": false,
+  "transcript_exists": true,
+  "source": "session_file",
+  "assistant_text_count": 1,
+  "last_assistant_text": "第四轮def"
+}

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Brief #001 · graph v1 → v2</title>
+<style>
+  body { margin: 0; background: #FBFAF8; color: #2B2620;
+         font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .page { max-width: 1360px; margin: 0 auto; padding: 28px 32px 48px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  .meta { font-size: 12.5px; color: #8A847B; margin-bottom: 14px; }
+  .scenario { background: #FFF8EC; border: 1px solid #EBD9B4; border-radius: 10px;
+              padding: 10px 14px; font-size: 12.5px; color: #7A5C1E; margin-bottom: 14px; }
+
+  /* 变更清单：一行一条，点击高亮图上对应节点 */
+  .changes { background: #FFFFFF; border: 1px solid #E7E2DA; border-radius: 12px;
+             padding: 10px 12px; margin-bottom: 14px; }
+  .changes .title { font-size: 12.5px; color: #8A847B; margin: 0 4px 6px; }
+  .chg { display: flex; align-items: baseline; gap: 8px; padding: 6px 10px;
+         border-radius: 8px; cursor: pointer; font-size: 13.5px; line-height: 1.6; }
+  .chg:hover { background: #F5F1EA; }
+  .chg.on { background: #FDEEDC; }
+  .chg .arrow { color: #8A847B; }
+
+  .toggle { display: inline-flex; border: 1px solid #D8D2C9; border-radius: 999px;
+            overflow: hidden; margin-bottom: 12px; background: #fff; }
+  .toggle button { border: 0; background: transparent; padding: 7px 18px; font-size: 13px;
+                   cursor: pointer; color: #6E685F; font-family: inherit; }
+  .toggle button.on { background: #C0392B; color: #fff; font-weight: 600; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .chip { font-size: 12px; background: #FFFFFF; border: 1px solid #E7E2DA;
+          border-radius: 999px; padding: 4px 12px; color: #6E685F; }
+  .chip b { font-weight: 600; }
+  .canvas { background: #FFFFFF; border: 1px solid #E7E2DA; border-radius: 12px;
+            padding: 12px; overflow-x: auto; }
+
+  /* 节点高亮：背景变色（持续）+ 扩散脉冲（动效） */
+  .halo { fill: none; stroke: #E8A33D; stroke-width: 3; opacity: 0;
+          transform-box: fill-box; transform-origin: center;
+          animation: halo 0.9s ease-out 2; pointer-events: none; }
+  @keyframes halo { 0% { opacity: .9; transform: scale(1); }
+                    100% { opacity: 0; transform: scale(1.5); } }
+
+  table { border-collapse: collapse; width: 100%; margin-top: 18px; background: #fff;
+          border: 1px solid #E7E2DA; border-radius: 12px; overflow: hidden; font-size: 13px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid #F0EBE3;
+           vertical-align: top; line-height: 1.7; }
+  th { background: #F7F4EF; font-size: 12px; color: #8A847B; font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  .tag { display: inline-block; border-radius: 6px; padding: 1px 8px; font-size: 12px;
+         font-weight: 600; color: #fff; white-space: nowrap; }
+  .t-drop { background: #C0392B; } .t-new { background: #3E8E5A; }
+  .t-mod  { background: #B7791F; } .t-focus { background: #C0392B; }
+  .footer { margin-top: 16px; font-size: 12.5px; color: #8A847B; }
+  #detail { margin-top: 14px; background: #FFFFFF; border: 1px solid #E7E2DA;
+            border-radius: 12px; padding: 12px 18px; font-size: 13px; line-height: 1.8; }
+  #detail .idle { color: #B0A89E; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>改图提案 Brief #001 <span style="color:#8A847B;font-weight:400">graph v1 → v2 · 2026-10-23 · 状态：待批</span></h1>
+  <div class="meta">改了 5 处：2 个放弃 · 1 个新增 · 1 个完成 · 1 次焦点转移。</div>
+  <div class="scenario">示例场景（假设，只为演示 brief 形态）：D+2 复测 A1 播放仍个位数；公众号实测文已进元宝轮2 池。dsh 据此提案。触发材料：lab/cheliyou/r2/logs/2026-09-29_专项分析_豆包进池链路与元宝模型逻辑.md §1.4。</div>
+
+  <div class="changes">
+    <div class="title">改了什么（点一行，图上对应节点会高亮）：</div>
+    <div class="chg" data-nodes="n-a1-retitle"><span class="tag t-drop">放弃</span> A1 改标题最后再试一次 <span class="arrow">进行中 → 放弃</span></div>
+    <div class="chg" data-nodes="n-mid-rounds"><span class="tag t-drop">放弃</span> 豆包轮2/轮4 品类词池位 <span class="arrow">卡住 → 放弃</span></div>
+    <div class="chg" data-nodes="n-tuwen-mid"><span class="tag t-new">新增</span> 图文车道承接轮2/轮4（懂车帝/公众号） <span class="arrow">未开始</span></div>
+    <div class="chg" data-nodes="n-mp-lane"><span class="tag t-mod">改</span> 公众号车道（元宝可达） <span class="arrow">进行中 → 完成</span></div>
+    <div class="chg" data-nodes="n-yuanbao-title-fit,n-ecom-lane"><span class="tag t-focus">焦点转移</span> 元宝「标题即词」适配 <span class="arrow">→</span> 轮4 电商车道布局</div>
+  </div>
+
+  <div class="toggle">
+    <button id="btn-v1">变更前 v1</button>
+    <button id="btn-v2" class="on">变更后 v2（带 diff 标记）</button>
+  </div>
+  <div class="legend">
+    <span class="chip"><b style="color:#3E8E5A">绿虚框</b>＝新增</span>
+    <span class="chip"><b style="color:#C0392B">红虚框</b>＝本轮放弃（墓碑留在图上）</span>
+    <span class="chip"><b style="color:#B7791F">橙框</b>＝有修改</span>
+    <span class="chip"><b style="color:#8A847B">「原焦点」灰徽章</b>＝焦点从这里移走</span>
+    <span class="chip">两版共用同一套坐标，切换时节点不跑动</span>
+    <span class="chip">节点可直接拖动，边跟着走</span>
+  </div>
+  <div class="canvas" id="canvas"></div>
+  <div id="detail"><span class="idle">点击节点看详情。</span></div>
+
+  <table>
+    <tr><th style="width:36px">#</th><th>节点</th><th style="width:170px">改动</th><th>由什么触发</th><th>一句理由</th></tr>
+    <tr>
+      <td>1</td><td>A1 改标题最后再试一次<br><span style="color:#8A847B;font-size:12px">n-a1-retitle</span></td>
+      <td><span class="tag t-drop">放弃</span> 进行中 → 放弃</td>
+      <td>D+2 复测播放仍个位数（示例假设）</td>
+      <td>词形态已换到痛点词仍无分发，按 §1.4 处置原则关闭</td>
+    </tr>
+    <tr>
+      <td>2</td><td>豆包轮2/轮4 品类词池位<br><span style="color:#8A847B;font-size:12px">n-mid-rounds</span></td>
+      <td><span class="tag t-drop">放弃</span> 卡住 → 放弃</td>
+      <td>同上 + 池位结构分析（专项分析 §1.3）</td>
+      <td>抖音侧排序修不动，轮2/轮4 职责移交图文车道</td>
+    </tr>
+    <tr>
+      <td>3</td><td>图文车道承接轮2/轮4<br><span style="color:#8A847B;font-size:12px">n-tuwen-mid</span></td>
+      <td><span class="tag t-new">新增</span> 未开始</td>
+      <td>D2 已在元宝轮2 按预设轮次进池</td>
+      <td>图文侧轮次绑定已验证，承接抖音关闭的轮次</td>
+    </tr>
+    <tr>
+      <td>4</td><td>公众号车道（元宝可达）<br><span style="color:#8A847B;font-size:12px">n-mp-lane</span></td>
+      <td><span class="tag t-mod">改</span> 进行中 → 完成</td>
+      <td>元宝轮2 复测引用列表（示例假设）</td>
+      <td>实测文已进池，此节点的事做完了</td>
+    </tr>
+    <tr>
+      <td>5</td><td>焦点</td>
+      <td><span class="tag t-focus">焦点转移</span> 元宝标题适配 → 轮4 电商车道</td>
+      <td>以上四处落定</td>
+      <td>轮4 电商池是唯一没布局的空白</td>
+    </tr>
+  </table>
+
+  <div class="footer">批示走 human_input 的「=== 图」段（批 / 驳 / 改）。批准后 graph.json version +1，旧版存 plan/versions/，并过 §4.7 校验。</div>
+</div>
+
+<script src="data-v1.js"></script>
+<script src="data-v2.js"></script>
+<script src="render.js"></script>
+<script>
+  var detail = document.getElementById('detail');
+  var canvas = document.getElementById('canvas');
+  var btnV1 = document.getElementById('btn-v1');
+  var btnV2 = document.getElementById('btn-v2');
+  var POS = {};          // v1/v2 共享位置：拖动后切换版本，节点不跑动
+  var curGroups = {};    // 当前渲染出来的节点组
+  var highlighted = [];  // 当前高亮的节点 rect（用于恢复）
+
+  function show(data) {
+    return function (id, n) {
+      if (id === 'goal') { detail.innerHTML = '<b>目标</b>：' + n.title; return; }
+      var html = '<b>' + n.title + '</b> <span style="color:#8A847B;font-size:12px">' + id + ' · ' + n.status + '</span>';
+      html += '<div><span style="color:#8A847B">进展</span> ' + (n.summary || '—') + '</div>';
+      if (data.focus.node === id) html += '<div><span style="color:#8A847B">焦点理由</span> ' + data.focus.why + '</div>';
+      detail.innerHTML = html;
+    };
+  }
+
+  function draw(ver) {
+    btnV1.className = ver === 1 ? 'on' : '';
+    btnV2.className = ver === 2 ? 'on' : '';
+    clearHighlight();
+    var r;
+    if (ver === 1) {
+      r = renderGraph.render(canvas, window.GRAPH_V1, { layout: window.LAYOUT_V2, posStore: POS, onPick: show(window.GRAPH_V1) });
+    } else {
+      r = renderGraph.render(canvas, window.GRAPH_V2, {
+        layout: window.LAYOUT_V2, posStore: POS, diff: window.DIFF_001, onPick: show(window.GRAPH_V2)
+      });
+    }
+    curGroups = r.groups;
+  }
+
+  // 高亮：节点背景变黄（持续）+ 扩散脉冲（动效）
+  var HL_FILL = '#FDEEDC';
+  function clearHighlight() {
+    highlighted.forEach(function (h) { h.rect.setAttribute('fill', h.fill); });
+    highlighted = [];
+    document.querySelectorAll('.chg.on').forEach(function (c) { c.classList.remove('on'); });
+  }
+  function highlight(ids, row) {
+    clearHighlight();
+    row.classList.add('on');
+    ids.forEach(function (id) {
+      var g = curGroups[id];
+      if (!g) return;
+      var rect = g.querySelector('rect');
+      highlighted.push({ rect: rect, fill: rect.getAttribute('fill') });
+      rect.setAttribute('fill', HL_FILL);
+      var halo = rect.cloneNode();
+      halo.setAttribute('class', 'halo');
+      halo.removeAttribute('fill');
+      g.appendChild(halo);
+      halo.addEventListener('animationend', function () { halo.remove(); });
+    });
+  }
+
+  document.querySelectorAll('.chg').forEach(function (row) {
+    row.addEventListener('click', function () {
+      if (btnV2.className !== 'on') draw(2);   // 点清单自动切到变更后
+      highlight(row.dataset.nodes.split(','), row);
+    });
+  });
+
+  btnV1.onclick = function () { draw(1); };
+  btnV2.onclick = function () { draw(2); };
+  draw(2);
+</script>
+</body>
+</html>

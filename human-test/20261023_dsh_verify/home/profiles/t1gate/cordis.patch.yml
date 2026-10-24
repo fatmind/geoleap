@@ -1,0 +1,35 @@
+# Demo profile: base + headless + Claude-Code hook bridge.
+# The hook bridge is a plain plugin (declares no dsh.bundle), so it is mounted
+# here instead of being listed as a bundle.
+- id: session-title-first-prompt-llm
+  disabled: true
+- insert:
+    - id: hooks-claude-code
+      name: '@deepseek-ai/dsh-hooks-claude-code'
+      config:
+        configPath: /Users/shijian/dev/open/geoleap/human-test/20261023_dsh_verify/t1/hooks.json
+        defaultTimeoutMs: 180000
+- id: llm-pi-ai
+  name: "@deepseek-ai/dsh-llm-pi-ai"
+  config:
+    providers:
+      # 本机假模型：只为把 agent 回路跑起来（真实模型额度当前不可用）
+      fake:
+        apiKeyEnv: FAKE_API_KEY
+        api: openai-completions
+        baseURL: http://127.0.0.1:8799/v1
+        models:
+          - id: fake-1
+            name: fake-1
+      zijie-tokenplan:
+        apiKeyEnv: ZIJIE_TOKENPLAN_API_KEY
+        api: anthropic-messages
+        baseURL: https://ark.cn-beijing.volces.com/api/plan
+        models:
+          - id: deepseek-v4-flash
+            name: deepseek-v4-flash
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: zijie-tokenplan
+    model: deepseek-v4-flash

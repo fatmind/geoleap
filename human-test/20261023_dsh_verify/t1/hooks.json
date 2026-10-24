@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/shijian/dev/open/geoleap/human-test/20261023_dsh_verify/t1/stop-probe.sh",
+            "timeout": 120000
+          }
+        ]
+      }
+    ]
+  }
+}

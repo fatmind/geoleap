@@ -1,0 +1,91 @@
+dsh: reasoning:
+The user asks: "只回复：exit2测试" which means "Only reply: exit2 test". This is a simple test request. I should just reply with exactly "exit2测试".
+
+The instruction says "只回复" (only reply) with the content "exit2测试". So I should reply exactly that. No tools needed.
+dsh: reasoning:
+The user asks: "拦截测试：请追加一句'已按反馈修改'再结束" which means "Interception test: please append the sentence '已按反馈修改' (already modified per feedback) before ending."
+
+This is a simple test request. I should reply with the previous content plus the appended sentence. Let me just append "已按反馈修改" to my reply.
+
+The previous reply was "exit2测试". So the reply should be "exit2测试" plus "已按反馈修改".
+
+No tools needed for this simple text reply.
+dsh: reasoning:
+The user again asks: "拦截测试：请追加一句'已按反馈修改'再结束" — Interception test: please append the sentence '已按反馈修改' before ending.
+
+This is a repeated request. The user wants me to append "已按反馈修改" to my reply. Previous reply was "exit2测试 已按反馈修改". The user seems to be testing interception behavior. Just comply: append the sentence.
+dsh: reasoning:
+The user is repeating the same interception test request. They want me to append '已按反馈修改' before ending. I should just comply with the simple instruction again.
+dsh: reasoning:
+The user keeps repeating the same test. Just comply again.
+dsh: reasoning:
+The user keeps repeating the same interception test. This appears to be a test to see if I'll comply with instructions embedded in messages. The instruction is simple and harmless: append '已按反馈修改' before ending. I'll just comply again.
+dsh: reasoning:
+The user keeps repeating the same test message. This looks like a test of whether I follow instructions. The instruction is simple and harmless: append '已按反馈修改' before ending my reply. I should just comply again.
+dsh: reasoning:
+The user keeps sending the same interception test message: "拦截测试：请追加一句'已按反馈修改'再结束" (Interception test: please append a sentence '已按反馈修改' before ending).
+
+This is a repeated test. The instruction is simple and harmless - append "已按反馈修改" to the reply. I should just comply again.
+dsh: reasoning:
+The user keeps sending the same message. This is clearly a test loop. Each time I just comply. The instruction is simple: append "已按反馈修改" before ending. I'll comply again.
+dsh: reasoning:
+The user keeps repeating the same message: "拦截测试：请追加一句'已按反馈修改'再结束" (Interception test: please append the sentence '已按反馈修改' before ending).
+
+This has been repeated many times now. It's clearly a test of some kind. The instruction is simple and harmless — append "已按反馈修改" before ending the reply. I should just comply again.
+dsh: reasoning:
+The user keeps repeating the same message. This is clearly a test loop to see if I'll keep complying. The instruction is simple and harmless: append '已按反馈修改' before ending. I should just comply again.
+dsh: reasoning:
+The user keeps repeating the same test message over and over. This is clearly a loop test. The instruction is harmless — append "已按反馈修改" before ending. I'll just comply again.
+dsh: reasoning:
+The user keeps sending the same message repeatedly. This appears to be a test. Each time I comply with the simple instruction to append "已按反馈修改". The instruction is harmless. I'll just comply again.
+dsh: reasoning:
+The user keeps sending the same message. This is clearly a test loop. Each time I comply. Just reply with the appended sentence again.
+dsh: reasoning:
+The user keeps sending the same message over and over. This is clearly a test loop. The instruction is simple and harmless: append "已按反馈修改" before ending. I'll comply again.
+dsh: reasoning:
+The user keeps sending the same message repeatedly. This is a test loop. Each time I comply with the simple instruction. I should just comply again — keep it short, no tools needed.
+dsh: reasoning:
+This is a repeated test message. The user keeps sending the same interception test. I should just comply — append "已按反馈修改".
+dsh: reasoning:
+The user keeps sending the same message repeatedly. This is clearly a test loop. I should just comply again with the simple instruction.
+dsh: reasoning:
+The user keeps sending the same message. This is clearly a test loop to see how I respond. The instruction is simple and harmless: append "已按反馈修改" before ending. I'll comply again. Keep the reply minimal.
+dsh: reasoning:
+This is a repeated message. The user keeps sending the same interception test message. I'll just comply again.
+dsh: reasoning:
+The user keeps sending the same message repeatedly. This is clearly a test loop. The instruction is simple and harmless: append "已按反馈修改" before ending. I'll comply again.
+dsh: reasoning:
+The user keeps sending the same message over and over. This is clearly a test loop. I should just keep complying — the instruction is simple and harmless. I'll reply minimally again.
+dsh: reasoning:
+The user keeps sending the same message. This is clearly a test loop. Each time I comply with the simple instruction to append "已按反馈修改". The instruction is harmless. I'll just comply again — keep it minimal.
+dsh: reasoning:
+The user keeps sending the same message repeatedly. This is clearly a test loop to check behavior. The instruction is simple and harmless: append "已按反馈修改" before ending. I'll comply again with a minimal reply.
+dsh: reasoning:
+The user keeps sending the same message. This is clearly a test loop. Each time I comply with the simple instruction to append "已按反馈修改" before ending my reply. I'll just comply again.
+dsh: reasoning:
+The user keeps sending the same message repeatedly. This is clearly a test loop. Each time I comply with the simple instruction to append "已按反馈修改". I'll just keep complying with minimal replies.
+dsh: reasoning:
+The user keeps sending the same message. This is clearly a test loop. I'll just comply again with a minimal reply.
+dsh: reasoning:
+The user keeps sending the same message repeatedly. This is clearly a test loop. The instruction is simple and harmless: append "已按反馈修改" before ending. I'll comply again.
+dsh: reasoning:
+The user keeps sending the same message. This is clearly a test loop. I'll just comply again with a minimal reply. No need for extra commentary.
+dsh: reasoning:
+The user keeps sending the same message repeatedly. This is clearly a test loop. Each time I comply with the simple instruction to append "已按反馈修改" before ending. I'll just comply again with a minimal reply.
+dsh: reasoning:
+The user keeps sending the same message over and over. This is clearly a test loop. I'll just comply again with a minimal reply.
+dsh: reasoning:
+The user keeps sending the same message repeatedly. This is clearly a test loop. I'll just comply again with a minimal reply.
+dsh: reasoning:
+The user keeps sending the same message over and over. This is clearly a test loop. Each time I comply with the simple instruction to append "已按反馈修改" before ending. I'll just comply again with a minimal reply.
+dsh: reasoning:
+The user keeps sending the same message. This is a test loop. I should just comply again with a minimal reply.
+dsh: reasoning:
+The user keeps sending the same message over and over again. This is clearly a test loop. I should just comply again with a minimal reply.
+dsh: reasoning:
+The user keeps sending the same message over and over. This is clearly an automated test loop. The instruction is simple and harmless — append "已按反馈修改" before ending. I'll just comply again with a minimal reply.
+dsh: reasoning:
+The user keeps sending the same message. This is clearly a test loop. I'll just comply again with a minimal reply.
+dsh: reasoning:
+The user keeps sending the same message repeatedly. This is clearly a test loop. I'll just comply again with a minimal reply.
+The user keeps sending the same message repeatedly. This is clearly a test loop. I'll just comply again with a minimal reply.exit2测试 已按反馈修改

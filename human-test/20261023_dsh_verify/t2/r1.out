@@ -1,0 +1,5 @@
+dsh: reasoning:
+The user asked in Chinese: "只回复：第一轮" which means "Only reply: First round". This seems to be a test. The instruction says to only reply with "第一轮" (First round).
+
+There's no goal creation needed here - this is a single-turn request. Just reply "第一轮".
+第一轮

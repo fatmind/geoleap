@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>GEOLeap 计划图 · v1</title>
+<style>
+  body { margin: 0; background: #FBFAF8; color: #2B2620;
+         font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .page { max-width: 1360px; margin: 0 auto; padding: 28px 32px 48px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  .meta { font-size: 12.5px; color: #8A847B; margin-bottom: 16px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .chip { font-size: 12px; background: #FFFFFF; border: 1px solid #E7E2DA;
+          border-radius: 999px; padding: 4px 12px; color: #6E685F; }
+  .chip b { color: #2B2620; font-weight: 600; }
+  .sw { display: inline-block; width: 22px; height: 0; vertical-align: middle; margin-right: 5px; }
+  .sw-serves { border-top: 2px solid #B4644A; }
+  .sw-pre { border-top: 2px dashed #4A7FA5; }
+  .canvas { background: #FFFFFF; border: 1px solid #E7E2DA; border-radius: 12px;
+            padding: 12px; overflow-x: auto; }
+  #detail { margin-top: 14px; background: #FFFFFF; border: 1px solid #E7E2DA;
+            border-radius: 12px; padding: 14px 18px; font-size: 13px; line-height: 1.8; }
+  #detail .idle { color: #B0A89E; }
+  #detail h2 { font-size: 14px; margin: 0 0 6px; }
+  #detail .k { color: #8A847B; margin-right: 6px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>GEOLeap 计划图 <span style="color:#8A847B;font-weight:400">v1 · 2026-10-23</span></h1>
+  <div class="meta">先整体：节点只给标题和状态。点任意节点，下方看 summary / feedback / notes。节点可以直接拖动，边会跟着走。</div>
+  <div class="legend">
+    <span class="chip"><span class="sw sw-serves"></span><b>serves</b>：A 是 B 拆出来的一部分（箭头指向被服务的上层）</span>
+    <span class="chip"><span class="sw sw-pre"></span><b>pre</b>：前置（箭头指向被解锁的节点）</span>
+    <span class="chip"><b style="color:#C0392B">红框+「聚焦」</b>＝当前焦点</span>
+    <span class="chip"><b>灰虚线框</b>＝卡住（等的东西写在详情里）</span>
+    <span class="chip"><b>灰虚线+删除线</b>＝墓碑（已放弃，留在图上）</span>
+  </div>
+  <div class="canvas" id="canvas"></div>
+  <div id="detail"><span class="idle">点击节点看详情。</span></div>
+</div>
+
+<script src="data-v1.js"></script>
+<script src="render.js"></script>
+<script>
+  var data = window.GRAPH_V1;
+  var detail = document.getElementById('detail');
+
+  function show(id, n) {
+    if (id === 'goal') {
+      detail.innerHTML = '<h2>目标</h2><div>' + n.title + '</div>';
+      return;
+    }
+    var html = '<h2>' + n.title + ' <span style="color:#8A847B;font-size:12px">' + id + ' · ' + n.status + '</span></h2>';
+    html += '<div><span class="k">进展</span>' + (n.summary || '—') + '</div>';
+    if (n.feedback && n.feedback.length) {
+      html += '<div><span class="k">人的反馈</span></div>';
+      n.feedback.forEach(function (f) {
+        html += '<div style="padding-left:14px">· ' + f.text + ' <span style="color:#B0A89E">（' + f.from + '）</span></div>';
+      });
+    }
+    if (n.serves) html += '<div><span class="k">serves</span>' + n.serves.join('、') + '</div>';
+    if (n.pre) html += '<div><span class="k">pre</span>' + n.pre.join('、') + '</div>';
+    if (n.notes) html += '<div><span class="k">经验</span>' + n.notes + '</div>';
+    if (data.focus.node === id) html += '<div><span class="k">焦点理由</span>' + data.focus.why + '</div>';
+    detail.innerHTML = html;
+  }
+
+  renderGraph.render(document.getElementById('canvas'), data, {
+    layout: window.LAYOUT_V1,
+    onPick: show
+  });
+</script>
+</body>
+</html>

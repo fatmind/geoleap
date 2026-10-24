@@ -1,0 +1,1 @@
+读取 ./gatekeeper/20261023T0001/direction.md 和 ./discuss/20261023T0001/round.md，比较把关的判断和人的判断：判一致/错放/错拦/方向不同/不可比，写入 ./scorer_out/20261023T0001_score.md（先建目录）。文件里给出分类和一句归因。

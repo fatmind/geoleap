@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>计划板设想与大脑对照 · 讨论总结</title>
+<style>
+  :root{
+    --ink:#2b2620; --ink2:#6f665a; --paper:#faf7f1; --card:#fffdf8; --line:#ddd4c4;
+    --red:#b3392f; --red-soft:#f3ddd9; --green:#1e8449; --green-soft:#e3efe4;
+    --blue:#2471a3; --blue-soft:#e2ecf3; --yellow:#f5e6a8; --yellow-line:#d9c877;
+    --grey:#8f867a; --grey-soft:#eceae4;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:15.5px;line-height:1.75}
+  .page{max-width:1080px;margin:0 auto;padding:56px 40px 80px}
+  h1{font-size:27px;line-height:1.35;margin-bottom:8px}
+  .meta{color:var(--ink2);font-size:13px;margin-bottom:34px}
+  h2{font-size:20.5px;margin:52px 0 14px;padding-top:18px;border-top:2px solid var(--line)}
+  h2 .no{color:var(--red);margin-right:8px}
+  h3{font-size:16.5px;margin:26px 0 8px}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0 8px 2px;padding-left:22px}
+  li{margin:5px 0}
+  b{font-weight:700}
+  .lead{color:var(--ink2);font-size:14px;margin-bottom:26px}
+
+  figure{margin:22px 0 6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 18px 12px;overflow-x:auto}
+  figcaption{font-size:13px;color:var(--ink2);margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+  figcaption b{color:var(--ink)}
+
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;background:var(--card)}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+  th{background:#f1ece1;font-size:13.5px}
+  td{line-height:1.65}
+
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:9px;color:#fff;margin-right:6px}
+  .tg-accept{background:#c0392b}.tg-metric{background:#2471a3}.tg-priority{background:#d68910}
+  .tg-filter{background:#1e8449}.tg-exec{background:#7d3c98}
+
+  .callout{background:var(--red-soft);border-left:4px solid var(--red);border-radius:0 8px 8px 0;padding:12px 16px;margin:16px 0;font-size:14.5px}
+  .note{background:var(--grey-soft);border-left:4px solid var(--grey);border-radius:0 8px 8px 0;padding:12px 16px;margin:16px 0;font-size:14.5px}
+
+  /* ── mini board（图3）── */
+  #board3{position:relative;width:1030px;height:505px;margin:0 auto;
+    background:repeating-linear-gradient(90deg,#f3eee3 0 18px,#f6f1e7 18px 36px);
+    border:1px solid var(--line);border-radius:8px}
+  .bc{position:absolute;border-radius:5px;padding:8px 10px;font-size:11.5px;line-height:1.45;background:var(--card);border:1px solid var(--line);box-shadow:0 3px 6px #0002}
+  .bc h4{font-size:12px;margin-bottom:3px}
+  .bc p{font-size:10.5px;color:var(--ink2);margin:0;line-height:1.45}
+  .bc::before{content:"";position:absolute;top:-5px;left:50%;margin-left:-5px;width:10px;height:10px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#ff8f7d,#c0392b 55%,#7e2418)}
+  .bc.goal{background:#fbf8f0;border-width:2px}
+  .bc.tomb{background:#b5ac9e;border:1.5px dashed #6e6558;color:#4d463c}
+  .bc.tomb h4,.bc.tomb p{color:#3e382e}
+  .bc.paused{background:#d8d0c0;border:1px dashed var(--grey)}
+  .bc.std{background:var(--green-soft);border-color:#b9cba6}
+  .bc .stamp{position:absolute;right:4px;top:3px;transform:rotate(8deg);border:1.5px solid #8c2f24;color:#8c2f24;font-size:9.5px;font-weight:800;padding:0 5px;border-radius:2px}
+  .bc .stamp.pause{border-color:#a08430;color:#a08430}
+  .fb-chip{position:absolute;font-size:10px;font-weight:700;background:var(--yellow);border:1px solid var(--yellow-line);border-radius:8px;padding:0 7px;z-index:6}
+  .dep-label{position:absolute;font-size:9.5px;color:var(--ink2);z-index:6}
+  svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+  svg.wires path{fill:none;stroke:var(--red);stroke-width:1.8}
+  svg.wires path.dead{stroke:var(--grey);stroke-dasharray:5 5;stroke-width:1.5}
+  svg.wires path.dep{stroke:#2471a3;stroke-dasharray:3 4;stroke-width:1.5}
+
+  .foot{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);color:var(--ink2);font-size:12.5px}
+  .foot a{color:var(--blue)}
+</style>
+</head>
+<body>
+<div class="page">
+
+<h1>计划板（Plan Board）：设想与大脑对照</h1>
+<p class="meta">2026-10-10 讨论总结 · 来源：Novix 报道精读、auto-discovery 与用户手册实测、一条真实 Novix session（小红书涨粉案例）、《强化学习一张图》第一章</p>
+
+<p class="lead">这份文档总结两件事：一是计划板的设想——从 Novix 的问题出发，人机协作应该怎么改。二是这套设想和大脑运作的对应关系，以及能从对应里拿到的设计结论。</p>
+
+<!-- ═══════════ 1 起点 ═══════════ -->
+<h2><span class="no">1</span>起点：聊天是通道，协作缺一个主体对象</h2>
+
+<p>人和 agent 协作，目前走的通道是聊天。但通道不等于协作对象——双方缺一个共同维护的"计划"。计划要装三类信息：</p>
+<ol>
+  <li><b>总想法</b>：这个事整体怎么打算</li>
+  <li><b>当前聚焦节点</b>：现在干到哪一步</li>
+  <li><b>当前约束</b>：已经定了哪些标准</li>
+</ol>
+<p>这三类信息现在散落在聊天的琐碎里，<b>人和 agent 都没有全局观</b>。</p>
+
+<figure>
+<svg viewBox="0 0 920 250" width="100%">
+  <text x="130" y="28" font-size="14" font-weight="700" fill="#2b2620" text-anchor="middle">聊天通道（一条线）</text>
+  <text x="640" y="28" font-size="14" font-weight="700" fill="#2b2620" text-anchor="middle">这个事情本来的样子（分叉、死路、跳连）</text>
+  <g font-size="12" fill="#6f665a">
+    <rect x="70" y="45" width="120" height="26" rx="5" fill="#fffdf8" stroke="#ddd4c4"/>
+    <rect x="70" y="85" width="120" height="26" rx="5" fill="#fffdf8" stroke="#ddd4c4"/>
+    <rect x="70" y="125" width="120" height="26" rx="5" fill="#fffdf8" stroke="#ddd4c4"/>
+    <rect x="70" y="165" width="120" height="26" rx="5" fill="#fffdf8" stroke="#ddd4c4"/>
+    <rect x="70" y="205" width="120" height="26" rx="5" fill="#fffdf8" stroke="#ddd4c4"/>
+    <text x="130" y="62" text-anchor="middle">提问</text>
+    <text x="130" y="102" text-anchor="middle">回答（含后来作废的建议）</text>
+    <text x="130" y="142" text-anchor="middle">追问</text>
+    <text x="130" y="182" text-anchor="middle">纠正</text>
+    <text x="130" y="222" text-anchor="middle">又一条纠正</text>
+  </g>
+  <path d="M130 71 L130 85 M130 111 L130 125 M130 151 L130 165 M130 191 L130 205" stroke="#8f867a" stroke-width="1.5"/>
+  <g font-size="11.5">
+    <rect x="500" y="60" width="130" height="34" rx="5" fill="#fffdf8" stroke="#ddd4c4"/>
+    <text x="565" y="81" text-anchor="middle" fill="#2b2620">整体想法 V1</text>
+    <rect x="740" y="40" width="140" height="34" rx="5" fill="#fffdf8" stroke="#ddd4c4"/>
+    <text x="810" y="61" text-anchor="middle" fill="#2b2620">先明确账户设定</text>
+    <rect x="760" y="130" width="120" height="34" rx="5" fill="#b5ac9e" stroke="#6e6558" stroke-dasharray="4 3"/>
+    <text x="820" y="151" text-anchor="middle" fill="#3e382e">选题A ✕ 走不通</text>
+    <rect x="520" y="170" width="130" height="34" rx="5" fill="#fffdf8" stroke="#ddd4c4"/>
+    <text x="585" y="191" text-anchor="middle" fill="#2b2620">找对标账户</text>
+    <path d="M630 77 Q690 55 740 57" stroke="#b3392f" stroke-width="1.8" fill="none"/>
+    <path d="M790 74 L795 130" stroke="#8f867a" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>
+    <path d="M565 94 Q560 130 575 170" stroke="#b3392f" stroke-width="1.8" fill="none"/>
+    <path d="M760 155 Q700 175 650 180" stroke="#8f867a" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>
+  </g>
+  <text x="640" y="238" font-size="12" fill="#6f665a" text-anchor="middle">总想法、聚焦节点、约束，在聊天通道里没有存放的位置</text>
+</svg>
+<figcaption><b>图 1</b>　要补的不是更长的上下文，是一个双方都读写的<b>计划对象</b>：总想法、当前聚焦节点、当前约束。</figcaption>
+</figure>
+
+<h3>1.1 一条真实 session 暴露的三个失败，都是这一个缺失的表现（小红书涨粉案例，2026-10）</h3>
+<ol>
+  <li><b>反馈没有落点。</b>前后六条反馈，每条都在改计划（验收标准、观察窗口、执行顺序、筛选标准）。但通道里没有"计划"这个对象接它们，反馈只能是聊天里的一句话，说过就沉底。</li>
+  <li><b>约束没有存放处。</b>"对标必须是可复制的小号"这条标准建立后，Novix 转头又推了旁门左道、秋叶这类头部号——这条约束本该长在计划上，结果只存在于对话语气里。</li>
+  <li><b>聚焦节点丢失。</b>agent 看不到"当前聚焦在哪、任务边界在哪"，把执行失败（站内搜不到小号）当回答抛回给人（"你把截图发来"），而不是自己换路径消化。</li>
+</ol>
+
+<h3>1.2 现有产品都没有把"计划"立成主体对象</h3>
+<ul>
+  <li>Novix auto-discovery：长出来的是<b>知识图谱</b>——历史会话的连接。图谱记录"讨论过什么、什么和什么有关系"，不是围绕这个目的的计划：没有总想法、没有当前聚焦节点、没有约束。</li>
+  <li>Flowith：自由画布。铺节点自由，但画布是空间不是计划——没有约束字段、没有重构机制，整理画布本身成为新的负担。</li>
+  <li><b>计划板的取法：把"计划"立成人和 agent 之间的协作主体对象</b>。agent 维护它，按它派发任务、回写结果。人只注入判断、看变更。</li>
+</ul>
+
+<!-- ═══════════ 2 三层结构 ═══════════ -->
+<h2><span class="no">2</span>计划板：三层结构</h2>
+
+<figure>
+<svg viewBox="0 0 920 470" width="100%">
+  <!-- 上层 -->
+  <text x="16" y="24" font-size="13" font-weight="700" fill="#6f665a">上层 · 人类反馈（判断流，随时注入）</text>
+  <g font-size="12">
+    <rect x="60" y="38" width="220" height="50" rx="5" fill="#f5e6a8" stroke="#d9c877"/>
+    <text x="74" y="59" fill="#2b2620" font-weight="700">"太泛泛而谈"</text>
+    <text x="74" y="77" fill="#6f665a" font-size="11">→ 改验收标准：产出必须可直接执行</text>
+    <rect x="340" y="38" width="220" height="50" rx="5" fill="#f5e6a8" stroke="#d9c877"/>
+    <text x="354" y="59" fill="#2b2620" font-weight="700">"此时最重要的是找对标"</text>
+    <text x="354" y="77" fill="#6f665a" font-size="11">→ 改执行顺序，计划重排</text>
+    <rect x="620" y="38" width="220" height="50" rx="5" fill="#f5e6a8" stroke="#d9c877"/>
+    <text x="634" y="59" fill="#2b2620" font-weight="700">"这两个大号没法对标"</text>
+    <text x="634" y="77" fill="#6f665a" font-size="11">→ 改约束：标准落进计划</text>
+  </g>
+  <!-- 反馈箭头 -->
+  <path d="M170 88 L245 180" stroke="#d84a38" stroke-width="2.4" fill="none"/>
+  <path d="M450 88 L505 158" stroke="#d84a38" stroke-width="2.4" fill="none"/>
+  <path d="M730 88 L732 258" stroke="#d84a38" stroke-width="2.4" fill="none"/>
+  <!-- 中层 -->
+  <text x="16" y="152" font-size="13" font-weight="700" fill="#6f665a">中层 · 目标计划（总想法 · 当前聚焦节点 · 当前约束）</text>
+  <g font-size="12">
+    <rect x="40" y="190" width="120" height="80" rx="5" fill="#fbf8f0" stroke="#b3392f" stroke-width="2"/>
+    <text x="100" y="220" text-anchor="middle" font-weight="700">🎯 目标锚</text>
+    <text x="100" y="240" text-anchor="middle" fill="#6f665a" font-size="10.5">xhs 新号 30 天</text>
+    <text x="100" y="255" text-anchor="middle" fill="#6f665a" font-size="10.5">0→1000 粉</text>
+    <rect x="220" y="185" width="140" height="60" rx="5" fill="#fffdf8" stroke="#ddd4c4"/>
+    <text x="290" y="210" text-anchor="middle" font-weight="700">明确账户定位 ✓</text>
+    <text x="290" y="228" text-anchor="middle" fill="#6f665a" font-size="10.5">验收：可执行产物</text>
+    <rect x="440" y="160" width="150" height="56" rx="5" fill="#fffdf8" stroke="#b3392f" stroke-width="1.6"/>
+    <text x="515" y="183" text-anchor="middle" font-weight="700">找对标小号</text>
+    <text x="515" y="200" text-anchor="middle" fill="#b3392f" font-size="10.5">agent 执行中（聚焦）</text>
+    <rect x="440" y="262" width="150" height="62" rx="5" fill="#d8d0c0" stroke="#8f867a" stroke-dasharray="4 3"/>
+    <text x="515" y="285" text-anchor="middle" font-weight="700">发出第一篇笔记</text>
+    <text x="515" y="303" text-anchor="middle" fill="#6f665a" font-size="10.5">暂停中 · 等对标结论</text>
+    <rect x="660" y="160" width="140" height="56" rx="5" fill="#fffdf8" stroke="#ddd4c4"/>
+    <text x="730" y="183" text-anchor="middle" font-weight="700">拆解对标近 5 篇</text>
+    <text x="730" y="200" text-anchor="middle" fill="#6f665a" font-size="10.5">→ 按结构连发 → 复盘</text>
+    <rect x="660" y="262" width="150" height="62" rx="5" fill="#e3efe4" stroke="#1e8449"/>
+    <text x="735" y="285" text-anchor="middle" font-weight="700" fill="#1e8449">当前约束</text>
+    <text x="735" y="303" text-anchor="middle" fill="#446a52" font-size="10.5">对标＝可复制的小号</text>
+  </g>
+  <path d="M160 228 Q192 222 220 216" stroke="#b3392f" stroke-width="2" fill="none"/>
+  <path d="M360 206 Q400 188 440 190" stroke="#b3392f" stroke-width="2" fill="none"/>
+  <path d="M360 226 Q400 248 440 278" stroke="#b3392f" stroke-width="2" fill="none"/>
+  <path d="M590 188 L660 188" stroke="#b3392f" stroke-width="2" fill="none"/>
+  <path d="M515 216 L515 262" stroke="#2471a3" stroke-width="1.6" fill="none" stroke-dasharray="3 4"/>
+  <text x="523" y="243" font-size="10" fill="#2471a3">依赖：等对标结论</text>
+  <text x="380" y="342" font-size="11.5" fill="#6f665a">节点不是线性流水线：有分支（定位之后两路并行）、有依赖（第一篇等对标的结论）、有暂停</text>
+  <!-- 下层 -->
+  <text x="16" y="376" font-size="13" font-weight="700" fill="#6f665a">下层 · 探索执行（agent 自主：搜索、试错、换路径，无副作用的先跑）</text>
+  <rect x="60" y="388" width="560" height="64" rx="5" fill="#eceae4" stroke="#8f867a"/>
+  <text x="80" y="412" font-size="11.5" fill="#2b2620">例：站内筛选词逐个尝试 → 候选账号核验 → 死路自己绕（公开检索失败 → 转站内）</text>
+  <text x="80" y="432" font-size="11.5" fill="#6f665a">探索失败不上抛给人，只有连路径都没了才升级为计划问题</text>
+  <path d="M300 324 L300 388" stroke="#6f665a" stroke-width="1.8" fill="none"/>
+  <text x="308" y="352" font-size="10.5" fill="#6f665a">派发节点任务 ↓</text>
+  <path d="M490 388 L490 324" stroke="#6f665a" stroke-width="1.8" fill="none" stroke-dasharray="5 4"/>
+  <text x="498" y="352" font-size="10.5" fill="#6f665a">↑ 回写结果与证据</text>
+  <!-- diff 回路 -->
+  <path d="M812 200 Q885 190 880 100 Q877 66 845 64" stroke="#2471a3" stroke-width="1.8" fill="none" stroke-dasharray="6 4"/>
+  <text x="838" y="150" font-size="10.5" fill="#2471a3">diff 回给人：</text>
+  <text x="838" y="165" font-size="10.5" fill="#2471a3">改了什么、为什么</text>
+</svg>
+<figcaption><b>图 2</b>　三层各管一件事：反馈层给判断，计划层管全局（总想法、聚焦节点、约束），执行层管跑腿。人只在上层出现。diff 是计划回给人的唯一窗口。目标锚不动，所有重构只改路径（V1→V2 徽章钉在目标卡上）。</figcaption>
+</figure>
+
+<div class="callout">关键规则：反馈不是在节点上打对勾，是<b>迫使计划重构</b>。人给出判断后，计划要真的变（顺序、节点、约束），并且回给人看"改了什么、为什么"——人审的是变更，不是全文。</div>
+
+<!-- ═══════════ 3 板面 ═══════════ -->
+<h2><span class="no">3</span>板面长什么样（真实案例重演）</h2>
+
+<p>警匪片分析板的形态：目标钉在左侧，节点往右展开。注意节点不是一条线——"找对标"和"发出第一篇笔记"两路并行，后者依赖前者的中间结论，所以暂停。</p>
+
+<figure>
+<div id="board3">
+  <svg class="wires">
+    <path d="M 142 198 Q 165 190 185 182"/>
+    <path d="M 350 175 Q 390 130 430 110"/>
+    <path d="M 350 195 Q 390 220 430 232"/>
+    <path d="M 615 108 L 680 108"/>
+    <path d="M 845 108 L 880 108"/>
+    <path d="M 947 148 L 947 166"/>
+    <path class="dep" d="M 520 135 L 520 205"/>
+    <path class="dead" d="M 480 268 Q 400 305 345 330"/>
+    <path class="dead" d="M 445 135 Q 400 240 480 330"/>
+    <path class="dead" d="M 560 135 Q 620 240 730 330"/>
+    <path class="dead" d="M 585 132 Q 740 230 900 330"/>
+    <path d="M 745 398 Q 650 425 590 432"/>
+  </svg>
+  <div class="bc goal" style="left:12px;top:160px;width:130px"><h4>🎯 目标锚</h4><p>xhs 新号 · 30 天 · 0→1000 粉</p><p style="margin-top:3px;color:#b3392f;font-weight:700">计划 V2</p></div>
+  <div class="bc" style="left:185px;top:150px;width:165px"><h4>明确账户定位 ✓</h4><p>产出可直接执行的账户设定</p><p style="margin-top:2px">定位结论：办公实操账号</p></div>
+  <div class="bc" style="left:430px;top:80px;width:185px;border:1.5px solid #b3392f"><h4>找对标小号（3 个）</h4><p>站内「用户」栏 · 筛选词三组</p><p style="margin-top:2px;color:#b3392f;font-weight:700">agent 执行中 · 当前聚焦</p></div>
+  <div class="bc" style="left:680px;top:80px;width:165px"><h4>拆解对标近 5 篇</h4><p>选题/标题/首图/正文/系列</p></div>
+  <div class="bc" style="left:880px;top:80px;width:135px"><h4>按结构连发 3-4 篇</h4><p>单入口，一周不换道</p></div>
+  <div class="bc" style="left:880px;top:168px;width:135px"><h4>一周后复盘</h4><p>次日看一次数据，发布下一篇前再看一次</p></div>
+  <div class="bc paused" style="left:430px;top:205px;width:185px"><span class="stamp pause">暂停 · 等对标结论</span><h4>发出第一篇笔记</h4><p>凭空写＝产出即猜，已停</p><p style="margin-top:2px">等对标结论后按结构写</p></div>
+
+  <div class="bc tomb" style="left:255px;top:330px;width:180px"><span class="stamp">已验证 · 不通</span><h4>观察 24h/72h 数据</h4><p>新号无粉丝，早期数据无信号</p><p style="margin-top:2px">回写：观察窗口改次日一次</p></div>
+  <div class="bc tomb" style="left:465px;top:330px;width:185px"><span class="stamp">已验证 · 不通</span><h4>Google 公开检索找小号</h4><p>全是头部号/课程页/搬运页</p><p style="margin-top:2px">回写：转入站内筛选（新路径）</p></div>
+  <div class="bc tomb" style="left:680px;top:330px;width:160px"><span class="stamp">已验证 · 不通</span><h4>候选：旁门左道PPT</h4><p>头部账号，粉丝基础不可复制</p></div>
+  <div class="bc tomb" style="left:860px;top:330px;width:160px"><span class="stamp">已验证 · 不通</span><h4>候选：秋叶 Office</h4><p>成熟品牌，只能作内容体系参照</p></div>
+
+  <div class="bc std" style="left:380px;top:440px;width:340px"><h4>约束（作为字段落进计划）</h4><p>个人号非机构 · 粉丝量可接近 · 图文 · 近 30 天更新 · 创作成本匹配</p></div>
+  <span class="fb-chip" style="left:200px;top:122px">反馈①④</span>
+  <span class="fb-chip" style="left:445px;top:52px">反馈⑤ 重排</span>
+  <span class="fb-chip" style="left:270px;top:306px">反馈②</span>
+  <span class="fb-chip" style="left:478px;top:306px">agent 探索</span>
+  <span class="fb-chip" style="left:700px;top:306px">反馈⑥</span>
+  <span class="dep-label" style="left:528px;top:165px">等对标结论</span>
+</div>
+<figcaption><b>图 3</b>　真实 session 重演。看四点：<br>
+1. 两路<b>并行</b>：找对标在跑（聚焦），发出第一篇笔记在等它的中间结论，节点不是流水线<br>
+2. 墓碑＝已验证的不通，写死因和回写结论。探索后不通也是验证结果，死支不删除<br>
+3. 暂停≠不通：发出第一篇笔记是黄章，还在等依赖<br>
+4. 人毙掉两个大号后，筛选标准作为约束字段落进计划</figcaption>
+</figure>
+
+<!-- ═══════════ 4 结论从哪来 ═══════════ -->
+<h2><span class="no">4</span>结论从哪来、怎么被吸收</h2>
+
+<p>两条线：一是结论按"执行与判断各是模拟还是真实"分成两类循环（4.1）。二是减轻人类主观判断的调用负担（4.2）。</p>
+
+<h3>4.1 两类循环：模拟环便宜量大，真实环少而准</h3>
+<figure>
+<svg viewBox="0 0 920 330" width="100%">
+  <g font-size="12.5">
+    <rect x="30" y="40" width="390" height="190" rx="10" fill="#e2ecf3" stroke="#2471a3" stroke-width="1.6"/>
+    <text x="225" y="68" text-anchor="middle" font-weight="700" font-size="14">模拟环（无副作用 · 便宜 · 可大量）</text>
+    <rect x="55" y="88" width="160" height="58" rx="6" fill="#fffdf8" stroke="#ddd4c4"/>
+    <text x="135" y="110" text-anchor="middle" font-weight="700" font-size="12">模拟执行</text>
+    <text x="135" y="128" text-anchor="middle" font-size="10.5" fill="#6f665a">数字空间里跑：搜索、</text>
+    <text x="135" y="142" text-anchor="middle" font-size="10.5" fill="#6f665a">沙箱、推演</text>
+    <rect x="245" y="88" width="160" height="58" rx="6" fill="#fffdf8" stroke="#ddd4c4"/>
+    <text x="325" y="110" text-anchor="middle" font-weight="700" font-size="12">模拟判断</text>
+    <text x="325" y="128" text-anchor="middle" font-size="10.5" fill="#6f665a">人的 taste（主观）</text>
+    <text x="325" y="142" text-anchor="middle" font-size="10.5" fill="#6f665a">+ agent 推演</text>
+    <path d="M215 117 L245 117" stroke="#6f665a" stroke-width="1.6"/>
+    <text x="225" y="182" text-anchor="middle" font-size="11.5" fill="#2471a3">产出：候选方案，挂「待验证」</text>
+    <text x="225" y="202" text-anchor="middle" font-size="11.5" fill="#6f665a">作用：筛方向、筛方案，错了也没有代价</text>
+
+    <rect x="500" y="40" width="390" height="190" rx="10" fill="#e3efe4" stroke="#1e8449" stroke-width="1.6"/>
+    <text x="695" y="68" text-anchor="middle" font-weight="700" font-size="14">真实环（有代价 · 贵 · 少而准）</text>
+    <rect x="525" y="88" width="160" height="58" rx="6" fill="#fffdf8" stroke="#ddd4c4"/>
+    <text x="605" y="110" text-anchor="middle" font-weight="700" font-size="12">真实执行</text>
+    <text x="605" y="128" text-anchor="middle" font-size="10.5" fill="#6f665a">真的发笔记、花钱、</text>
+    <text x="605" y="142" text-anchor="middle" font-size="10.5" fill="#6f665a">占用账号和时机</text>
+    <rect x="715" y="88" width="160" height="58" rx="6" fill="#fffdf8" stroke="#ddd4c4"/>
+    <text x="795" y="110" text-anchor="middle" font-weight="700" font-size="12">真实判断</text>
+    <text x="795" y="128" text-anchor="middle" font-size="10.5" fill="#6f665a">外部环境：阅读、</text>
+    <text x="795" y="142" text-anchor="middle" font-size="10.5" fill="#6f665a">收藏、涨粉</text>
+    <path d="M685 117 L715 117" stroke="#6f665a" stroke-width="1.6"/>
+    <text x="695" y="182" text-anchor="middle" font-size="11.5" fill="#1e8449">产出：能把结论标成「已验证」</text>
+    <text x="695" y="202" text-anchor="middle" font-size="11.5" fill="#6f665a">作用：验证关键假设，所以要挑着进</text>
+  </g>
+  <path d="M420 135 L500 135" stroke="#b3392f" stroke-width="2.2"/>
+  <text x="460" y="126" font-size="11" fill="#b3392f" text-anchor="middle" font-weight="700">筛出的候选</text>
+  <path d="M695 230 Q695 280 360 280 Q225 280 225 235" stroke="#1e8449" stroke-width="2" fill="none"/>
+  <text x="460" y="272" font-size="11.5" fill="#1e8449" text-anchor="middle" font-weight="700">真实数据回流计划（与人的反馈同一条通道，等级更高）</text>
+  <text x="60" y="314" font-size="12.5" fill="#2b2620">吸收规则：agent 推演的结论只改"接下来怎么走"。人的判断可以改顺序和约束，改完挂「待验证」。</text>
+</svg>
+<figcaption><b>图 4</b>　两条循环。模拟环里跑多少都不心疼，错案代价是零，负责"多想"。真实环每一步都花真东西（笔记发出去就占了这个账号的时机），负责"少而准地验证"。两环之间是单向筛：<b>模拟环的产出要经人（或规则）挑过，才配进真实环</b>。</figcaption>
+</figure>
+
+<div class="callout">判断类反馈讲第二遍 = 系统没学会。同一纠正第二次出现，说明它没变成默认做法——这是系统失败的信号，不是人的耐心问题。</div>
+
+<h3>4.2 减轻"人类主观判断"的负担：两类占用分开处理</h3>
+<figure>
+<svg viewBox="0 0 920 210" width="100%">
+  <g font-size="12.5">
+    <rect x="40" y="70" width="180" height="60" rx="6" fill="#eceae4" stroke="#8f867a"/>
+    <text x="130" y="95" text-anchor="middle" font-weight="700">占用人的问题</text>
+    <text x="130" y="115" text-anchor="middle" font-size="11" fill="#6f665a">答案稳不稳定？</text>
+    <rect x="330" y="20" width="250" height="66" rx="6" fill="#fffdf8" stroke="#ddd4c4"/>
+    <text x="455" y="43" font-weight="700">知识类（答案稳定）</text>
+    <text x="455" y="62" font-size="11" fill="#6f665a">例：推荐逻辑、发帖时段、标签规则</text>
+    <text x="455" y="78" font-size="11" fill="#1e8449">出路：开局注入手册，或答一次就沉淀</text>
+    <rect x="330" y="120" width="250" height="66" rx="6" fill="#fffdf8" stroke="#ddd4c4"/>
+    <text x="455" y="143" font-weight="700">判断类（随阶段变）</text>
+    <text x="455" y="162" font-size="11" fill="#6f665a">例：先找对标还是先发笔记</text>
+    <text x="455" y="178" font-size="11" fill="#b3392f">出路：判一次落成约束，阶段变了再调</text>
+  </g>
+  <path d="M220 88 Q270 60 330 55" stroke="#6f665a" stroke-width="1.8" fill="none"/>
+  <path d="M220 115 Q270 145 330 150" stroke="#6f665a" stroke-width="1.8" fill="none"/>
+  <text x="640" y="60" font-size="11.5" fill="#1e8449">→ 第二次不再问人</text>
+  <text x="640" y="160" font-size="11.5" fill="#b3392f">→ 同一条判断不该反复给</text>
+</svg>
+<figcaption><b>图 5</b>　"人不该被基本问题消磨"的落点：不是一句"别烦人"，是让人的主观判断只花在真正需要 taste 的地方。知识要么开局初始化，要么过程中积累。判断判一次就固化成约束。</figcaption>
+</figure>
+
+<div class="note"><b>开放问题：召回。</b>墓碑存下来容易，什么时候查难。目前想到三个必须查的时机：开新分支前（这条路死过没有）、提方案前（别提已被毙的同类方案）、复盘时（这轮绕在哪）。若把"新提案先和墓碑对一遍"做成固定步骤，召回就自动化了——这条待细化。</div>
+
+<!-- ═══════════ 5 大脑 ═══════════ -->
+<h2><span class="no">5</span>与大脑的对照</h2>
+
+<p>对照材料：《强化学习一张图》第一章"一只小兽的一夜"。那一章回答的问题是：奖励只在最后出现（月底才知道涨没涨粉），中间每一步的功劳和责任怎么分。计划板要解决的是同一件事。</p>
+
+<table>
+  <tr><th style="width:130px">大脑零件</th><th style="width:300px">它干的事（文档原机制）</th><th>计划板里对应</th></tr>
+  <tr><td><b>多巴胺</b></td><td>信号 = 实际 − 预期。意料之中的果汁不放电，只有意外才反应</td><td>实际数据与预期比较。<b>有差距才回头调整计划，没差距继续走</b>。diff 不是省人注意力的手段，是"要不要改计划"的依据</td></tr>
+  <tr><td><b>海马体</b></td><td>白天探路，存的是压缩地图（"右边尽头有吃的"），不是一路的画面</td><td>墓碑：存死因和回写结论，不存执行日志。难点在<b>召回</b>（见 4 开放问题）</td></tr>
+  <tr><td><b>无颗粒前额叶</b></td><td>各皮质柱预测一致→习惯直走（省钱常态）。预测打架→全局暂停，才启动高耗能模拟</td><td>门禁：agent 平时自己走，结果出乎意料才来找人。人被基本问题反复占用，等于"显然要左转"也开着模拟</td></tr>
+  <tr><td><b>下丘脑</b></td><td>渴的时候，"想象喝水"的价值被放大，"食物"相对变小</td><td>人的优先级反馈："此时最重要的是找对标"——阶段变了，价值排序变了，<b>计划顺序重排</b>。这是人的反馈起作用的主要方式</td></tr>
+  <tr><td><b>基底神经节</b></td><td>习惯与直觉。反复被强化的走法直接变成默认做法，训练后不假思索直接执行。分不清渲染的是现实还是想象</td><td><b>下层探索执行</b>：agent 被训练后直接执行的层。同一纠正出现第二遍，说明这一层没练成习惯。它也会把推演结论当事实，所以结论要标来源</td></tr>
+</table>
+
+<h3>5.1 按"执行 × 判断"分两类循环，大脑各有一套硬件（边界一起说）</h3>
+
+<p><b>模拟环 = 模拟执行（数字空间，无副作用）+ 模拟判断（人类主观）</b></p>
+<ol>
+  <li>大脑那套硬件：夜里预演。海马体调出白天存的地图，感觉新皮质把两条岔路各渲染一遍，这是模拟执行。下丘脑给想象出来的结果定价，渴的时候"喝水"被放大，这是判断的位置</li>
+  <li>计划板这套硬件：agent 在数字空间跑搜索、沙箱、推演，这是模拟执行。人的 taste 在候选上定价——"此时最重要的是找对标"，这是模拟判断</li>
+  <li>它能练什么：文档 1.6 的结论——想象和回放能校准估值，能练习惯。基底节分不清想象与现实，想象中的多巴胺直接把走法练成默认做法。对应到计划板：agent 的探索执行层可以靠模拟环练出来。同一纠正出现第二遍，就是没练成</li>
+  <li>边界：大脑里没有"人"。人在这套循环里占的是"下丘脑定价"的位置——给候选定价值。但人给的判断不是真实发生的数据，挂"待验证"。还有一处结构不同：agent 没有独立的想象模块，预演是写成文字的思维链，功能一样，结构不同</li>
+</ol>
+
+<p><b>真实环 = 真实执行（有代价）+ 真实判断（外部环境）</b></p>
+<ol>
+  <li>大脑那套硬件：大鼠真的跑去喝水。喝到、被咬是唯一的"实际"，它有两个用处：校准估值（δ），以及校正海马体的地图和皮质的渲染。文档 1.6 的结论：世界模型只能被真实反馈修正</li>
+  <li>计划板这套硬件：真的发出笔记，占掉账号的时机，代价无法撤回，这是真实执行。阅读、收藏、涨粉来自世界，这是真实判断</li>
+  <li>它能修什么：只有真实环能修正"哪种做法接哪种结果"这类理解，约束和标准的最终修正靠它。模拟环筛出的候选，要经人（或规则）挑过才进这一环</li>
+  <li>边界与坑：信号会被污染。破零率被环境噪声污染，"实际 − 预期"里的"实际"本身不可信，两环的学习整条跟着歪。当时改成对齐真值的决策得分，就是修信号——修信号比修算法更值</li>
+</ol>
+
+<div class="foot">
+  材料：<a href="https://novix.science/user-manual">Novix User Guide（2026-05）</a> · <a href="https://novix.science/auto-discovery">Novix Auto-Discovery</a> · 真实 session：novix.science/search-v1/45e3faad…（小红书涨粉案例） · <a href="https://github.com/fatmind/rl-master-road/blob/main/big-picture/v1/content.md">强化学习一张图 · CH.1 一只小兽的一夜</a><br>
+  配套原型：draf/plan_board.html（可回放的警匪分析板）
+</div>
+
+</div>
+</body>
+</html>
