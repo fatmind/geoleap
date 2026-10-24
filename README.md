@@ -1,76 +1,78 @@
 # GEOLeap
 
-[English](README.en.md) · 中文
+English · [中文](README.zh.md)
 
-这个仓库在验证两件事。
+This repo tests two things at once.
 
-**一、业务**：让品牌在 AI 回答里成为用户真实需求的推荐。用户不会直接问「哪个品牌好」，而是先描述自己的场景和问题，所以做的是先提供能解决问题的内容，让品牌成为答案里的合理选择。当前的具体目标是：让豆包、元宝在「澎程后排不舒服」这类需求下推荐车丽友头枕。
+**1. The business.** Making a brand the natural recommendation in AI answers. People rarely ask "which brand is best" — they describe a scene and a problem first. So the work is to publish content that actually solves those problems, and let the brand show up as a reasonable choice inside the answer. The current target: get Doubao (豆包) and Yuanbao (元宝) to recommend Cheliyou neck pillows when someone describes an uncomfortable second row in a MPV.
 
-**二、方法**：和 AI 一起干这件事时，最突出的三个问题是看不到全局、不能自己推翻自己、学得慢。所以用一张计划图组织目标，再让一个独立模型（把关）在每轮产出交给人之前先判断一次，看它能不能靠人的反馈逐步接近人的判断。
+**2. The method.** Working with an AI on that business surfaced three problems: it can't see the whole picture, it can't overturn its own conclusions, and it learns slowly. So the project organises everything on a plan graph, and puts an independent model (the "gatekeeper") in front of every round of output before it reaches the human — then measures whether that model can approach human judgement through nothing but human feedback.
 
-仓库里是设计文档、计划图和真实的实验记录，没有可运行的产品代码——自动化插件（`sys/`）还没搭。
+What lives here is design docs, the plan graph, and real experiment records. There is no runnable product code yet: the automation plugins under `sys/` are not built.
 
-## 四个角色
+## Four roles
 
-| 谁 | 干什么 |
+| Who | What they do |
 |---|---|
-| 人 | 给反馈、批改图提案、决定下一步 |
-| dsh | 干活、维护计划图（改图先写提案）、把反馈整理成改图提案 |
-| 把关 | 独立进程里的另一个模型，在输出交给人之前判断这一轮：过 / 不过 + 理由 + 怎么改 |
-| 打分 | 第三个模型（与把关不同家族），比较「把关说的」和「人说的」，判一致与否 |
+| Human | Gives feedback, approves graph proposals, decides what's next |
+| dsh | Does the work, maintains the plan graph (graph edits go through a written proposal first) |
+| Gatekeeper | A separate process running another model. Before output reaches the human it judges the round: pass / fail, why, and how to fix |
+| Scorer | A third model from a different family. Compares what the gatekeeper said with what the human said |
 
-## 一轮怎么跑
+## How one round runs
 
-1. 人提需求或给反馈。
-2. dsh 干活，要改计划图就先写 `plan/brief/`。
-3. 拦截：生成 id，把 dsh 的输出原文写进 `work/discuss/<id>/round.md`，起把关写 `work/gatekeeper/<id>/direction.md`。
-4. 把关写完之后才展示给人。把关的意见只是面板里折叠的一段，不进 dsh 的会话。
-5. 人回复，格式是三段必填：
+1. The human asks for something, or reacts to the last round.
+2. dsh works. Any graph change is written as a proposal under `plan/brief/` and waits for approval.
+3. Interception: an id is created, dsh's output is written verbatim to `work/discuss/<id>/round.md`, and the gatekeeper is started to write `work/gatekeeper/<id>/direction.md`.
+4. Only after that file exists is anything shown to the human. The gatekeeper's opinion appears as a collapsed panel — it never enters dsh's session context.
+5. The human replies in three mandatory parts:
    ```
-   <对这轮的判断，看把关之前写>
+   <judgement on this round, written before reading the gatekeeper>
    === 裁判
-   <对 / 错 / 部分：一句原因>        ← 只给把关，不给 dsh
+   <right / wrong / partly: one line why>   <- goes to the gatekeeper only
    === 图
-   <提案批 / 驳 / 改>                ← 有改图请求时必填
+   <approve / reject / amend the proposal>  <- required when a graph change was proposed
    ```
-6. 第一段和「图」段交给 dsh，「裁判」段追加到 `direction.md` 末尾；起打分写 `work/scorer/<id>/score.md`。
-7. 反馈通过提案写回计划图，继续下一轮。
+6. Parts one and three go to dsh; the 裁判 part is appended to `direction.md` and never shown to dsh. The scorer then writes `work/scorer/<id>/score.md`.
+7. The feedback lands in the graph through a proposal, and the next round starts.
 
-## 三个目录各写什么
+## Three layers, three jobs
 
-- **`plan/graph.json`**：目标和状态。每个节点写清 `aim`（目标＋验收标准，由人确认）、`status`、`summary`（当前结论，有读数就带读数）。编号表达层级，关系只有两种：`drill`（往下拆）和 `grow`（推进中延展）。
-- **`plan/notes/`**：节点的详细结论，按「结论 → 支撑实例 → 延展 → lab 入口」写，关键结论要有同一测试实例的原始片段。
-- **`lab/cheliyou/<seq>/`**：实验过程和原始证据，目录编号与节点编号一一对应。每轮按真实执行顺序记「输入问题 → thinking → 正文回答」，原始内容找不到就写「原始记录缺失」，不补造。
+- **`plan/graph.json`** — goals and state. Every node states its `aim` (goal plus acceptance criteria, confirmed by the human), its `status`, and a `summary` of the current result, with numbers when there are numbers. Node numbering expresses hierarchy. Only two relations exist: `drill` (break this down further) and `grow` (something new that appeared while working on it).
+- **`plan/notes/`** — the detailed conclusion for a node, written as conclusion → supporting instance → side findings → pointer to the raw lab record. Key claims are backed by the raw snippet from the same test run.
+- **`lab/cheliyou/<seq>/`** — the experiments and the raw evidence, one directory per node number. Each round is recorded in the order it actually happened: input question → thinking → answer. If the original recording is gone, the file says it is missing rather than reconstructing it.
 
-回看链路是 `graph → notes → lab`，三层不互相复制。
+The chain back is `graph → notes → lab`. The three layers do not copy each other.
 
-## 仓库结构
+## Repository layout
 
 ```
-AGENTS.md                开工先读：谁能写哪里、改图流程
-goal/                    三份定稿文档（业务假设 / 协作与计划图 / 节点内容要求）
-plan/graph.json          计划图，只存当前版本
-plan/graph.html          计划图的可视化
-plan/notes/              节点详细结论
-plan/versions/           每个批准过的版本
-plan/brief/              改图提案，等人批
-lab/cheliyou/            实验记录和原始证据
-work/discuss|gatekeeper|scorer/   一轮对话、把关判断、打分
-human-idea/ human-test/  人的独立想法与独立尝试（T0–T11 机制验证材料）
-.archive/                v0/v1 旧方案
+AGENTS.md                Read first: who may write where, how graph edits work
+goal/                    Three final design docs (business case / collaboration & graph / node content rules)
+plan/graph.json          The plan graph, current version only
+plan/graph.html          Visual rendering of the graph
+plan/notes/              Detailed per-node conclusions
+plan/versions/           One snapshot per approved version
+plan/brief/              Graph change proposals waiting for approval
+lab/cheliyou/            Experiment records and raw evidence
+work/discuss|gatekeeper|scorer/   Rounds, gatekeeper judgements, scores
+human-idea/ human-test/  The human's own ideas and mechanism tests (T0–T11)
+.archive/                Superseded v0/v1 designs
 ```
 
-## 当前进度
+## Where it stands
 
-以 `plan/graph.json` 为准（当前 version 6，更新于 2026-10-24）：已确认两个产品的思考过程可以看到，豆包的池子里进过懂车帝/头条图文，元宝的池子里进过公众号图文；抖音泛词和淘宝逛逛两条路已放弃，原因写在节点上。焦点是 n-2-1-4（抖音视频还试不试）。
+Per `plan/graph.json` (version 6, updated 2026-10-24): thinking traces are confirmed readable on both products. Content on 懂车帝/头条 has made it into Doubao's citation pool, WeChat Official Account articles into Yuanbao's. Two routes were dropped — generic-term content on Douyin and 淘宝逛逛 — and each node records why. Current focus: n-2-1-4, whether Douyin video is worth one more attempt.
 
-## 还没解决的
+## Open problems
 
-- `sys/` 下的真实自动化还没搭。拦截、面板展示、输入分流这三步的机制已在 `human-test/20261023_dsh_verify/` 里验证过（web 插件路线），可以直接复用。
-- 把关怎么根据人的反馈调整自己（`goal/plan_graph_design_v3.md` 第 5.1 节）——这是整个设计里最关键的一步，还没定。
+- The automation under `sys/` is not built. The three mechanisms it needs — intercepting output, showing the gatekeeper panel outside the agent context, and splitting the input — were each verified as working with the web plugin route under `human-test/20261023_dsh_verify/`.
+- How the gatekeeper adjusts itself from human feedback (section 5.1 of the collaboration doc). This is the most important unsolved piece of the design.
 
-## 文档
+## Docs
 
-- [goal/rsi_business_idea_v3.md](goal/rsi_business_idea_v3.md)：为什么做、业务假设、长期原则
-- [goal/plan_graph_design_v3.md](goal/plan_graph_design_v3.md)：四角色协作、目录权限、计划图结构、改图流程
-- [goal/plan_node_content_requirements_v3.md](goal/plan_node_content_requirements_v3.md)：graph、notes、lab 分别怎么写、怎么验收
+- [goal/rsi_business_idea_v3.md](goal/rsi_business_idea_v3.md) — why this business, the hypothesis, the long-term principles
+- [goal/plan_graph_design_v3.md](goal/plan_graph_design_v3.md) — roles, read/write permissions, graph structure, change process
+- [goal/plan_node_content_requirements_v3.md](goal/plan_node_content_requirements_v3.md) — how graph, notes and lab are written and reviewed
+
+The design docs are in Chinese; the repo's working language is Chinese.
