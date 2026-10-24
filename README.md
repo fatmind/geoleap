@@ -74,5 +74,3 @@ Per `plan/graph.json` (version 6, updated 2026-10-24): thinking traces are confi
 - [goal/rsi_business_idea_v3.md](goal/rsi_business_idea_v3.md) — why this business, the hypothesis, the long-term principles
 - [goal/plan_graph_design_v3.md](goal/plan_graph_design_v3.md) — roles, read/write permissions, graph structure, change process
 - [goal/plan_node_content_requirements_v3.md](goal/plan_node_content_requirements_v3.md) — how graph, notes and lab are written and reviewed
-
-The design docs are in Chinese; the repo's working language is Chinese.
