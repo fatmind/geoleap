@@ -1,16 +1,17 @@
 # macOS
 .DS_Store
 
-# Local credentials and imported machine-specific settings
-human-test/**/home/.credentials.yaml
-human-test/**/home/settings.yaml.imported
-human-test/**/home/.anonymous-user-id
+# WorkBuddy 本地笔记（agent memory，只在本机，不进项目）
+.workbuddy/
 
-# Runtime caches and locks
-human-test/**/home/storages/
+# 跑测试时产生的本地凭据和机器相关状态
+human-test/*/home/.credentials.yaml
+human-test/*/home/settings.yaml.imported
+human-test/*/home/.anonymous-user-id
+human-test/*/home/storages/
 **/session.lock
 
-# Dependencies and generated caches
+# 依赖和生成物
 node_modules
 __pycache__
 *.pyc
