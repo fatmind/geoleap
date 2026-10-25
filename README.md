@@ -8,7 +8,7 @@ This repo tests two things at once.
 
 **2. The method.** Working with an AI on that business surfaced three problems: it can't see the whole picture, it can't overturn its own conclusions, and it learns slowly. So the project organises everything on a plan graph, and puts an independent model (the "gatekeeper") in front of every round of output before it reaches the human — then measures whether that model can approach human judgement through nothing but human feedback.
 
-What lives here is design docs, the plan graph, and real experiment records. There is no runnable product code yet: the automation plugins under `sys/` are not built.
+What lives here is design docs, the plan graph, and real experiment records. There is no runnable product code yet: the automation plugins under `app/` are not built.
 
 ## Four roles
 
@@ -62,11 +62,11 @@ human-idea/ human-test/  The human's own ideas and mechanism tests (T0–T11)
 
 ## Where it stands
 
-Per `plan/graph.json` (version 6, updated 2026-10-24): thinking traces are confirmed readable on both products. Content on 懂车帝/头条 has made it into Doubao's citation pool, WeChat Official Account articles into Yuanbao's. Two routes were dropped — generic-term content on Douyin and 淘宝逛逛 — and each node records why. Current focus: n-2-1-4, whether Douyin video is worth one more attempt.
+Per `plan/graph.json` (version 11, updated 2026-10-25): n-2 has completed citation-source observation and publishing tests on both products. Doubao citations lean toward Douyin videos, low-follower content can be cited, but current content cannot be recalled reliably. Yuanbao uses more fragmented channels; low-follower content can be cited, WeChat and Toutiao articles have recall instances, content published on 什么值得买 was not recalled, and owned content can be classified as marketing or low-authority material. Current focus: n-4, recall mechanisms and stability. Marketing classification remains a separate problem under n-3-1.
 
 ## Open problems
 
-- The automation under `sys/` is not built. The three mechanisms it needs — intercepting output, showing the gatekeeper panel outside the agent context, and splitting the input — were each verified as working with the web plugin route under `human-test/20261023_dsh_verify/`.
+- The automation under `app/` is not built. The three mechanisms it needs — intercepting output, showing the gatekeeper panel outside the agent context, and splitting the input — were each verified as working with the web plugin route under `human-test/20261023_dsh_verify/`.
 - How the gatekeeper adjusts itself from human feedback (section 5.1 of the collaboration doc). This is the most important unsolved piece of the design.
 
 ## Docs
