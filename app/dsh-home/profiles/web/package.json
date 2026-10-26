@@ -7,7 +7,7 @@
     "@deepseek-ai/dsh-base": "0.2.1-rc.2",
     "@deepseek-ai/dsh-web-app": "0.2.1-rc.2",
     "@deepseek-ai/dsh-hooks-claude-code": "0.2.1-rc.2",
-    "@geoleap/dsh-client-ui-review": "file:../../../plugins/@geoleap/dsh-client-ui-review"
+    "@geoleap/dsh-client-ui-review": "link:../../../plugins/@geoleap/dsh-client-ui-review"
   },
   "dsh": {
     "profile": {

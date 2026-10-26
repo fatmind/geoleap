@@ -12,26 +12,17 @@
 
 ### 架构图
 
-```
-人（你）
- │ ① 在对话框输入
- ▼
-dsh（deepseek-v4-flash，web 界面 http://127.0.0.1:3080）
- │ ② 干活：写 plan/ lab/ 等文件；每次写文件被 PostToolUse hook（on_tool.mjs）登记进 logs/tool_log_<sid>.jsonl
- │ ③ 停止输出 → Stop hook（gate_stop.mjs 同步段）：只定位 session/turn，spawn worker 后立即退出
- ▼
-worker（gate_stop.mjs 异步段，独立进程）
- │ ④ 等 turn/end 落盘（hook 一退 dsh 就 flush）→ 提取完整回复 + 人的输入
- │    → work/discuss/<sid>/turn-N/round.md
- │ ⑤ spawn 把关后退出
- ▼
-把关（kimi-k3，headless 独立进程，影子模式：只判断不干预）
- │ ⑥ 写 work/gatekeeper/<sid>/turn-N/direction.md，重建 work/gatekeeper/<sid>/index.json
- │    （把关失败也落 turn-N/error.md，照常进列表）
- ▼
-人（你）
- │ ⑦ web 界面「把关意见」tab 每 3s 轮询本会话 index.json：最新轮在顶默认展开，历史折叠
- │ ⑧ 回复时点「分流发送」：`=== 裁判` 段被剪下扣留（显示在横幅），其余照常发给 dsh → 下一 turn
+```mermaid
+flowchart TD
+    human["人"] -- "① 对话框输入" --> dsh["dsh（deepseek-v4-flash）<br/>web 界面 :3080"]
+    dsh -- "② 写 plan/ lab/ 等文件" --> toollog["on_tool.mjs（PostToolUse）<br/>logs/tool_log.jsonl"]
+    dsh -- "③ 停止输出 → Stop hook<br/>定位 turn 后立即退出" --> worker["worker（gate_stop 异步段）"]
+    worker -- "④ 等 turn/end 落盘 → 完整回复+人的输入" --> round["work/discuss/&lt;sid&gt;/turn-N/round.md"]
+    worker -- "⑤ spawn" --> gate["把关（kimi-k3，headless，影子模式）"]
+    gate -- "⑥ 意见落盘 + 重建索引" --> direction["work/gatekeeper/&lt;sid&gt;/turn-N/direction.md<br/>index.json（失败轮 → error.md）"]
+    direction -- "⑦ 面板每 3s 轮询 index.json<br/>最新在顶展开，历史折叠" --> panel["「把关意见」面板"]
+    panel --> human
+    human -- "⑧ 分流发送：=== 裁判 段扣留，其余发回 dsh" --> dsh
 ```
 
 ### 目录结构
@@ -115,7 +106,6 @@ node /Users/shijian/dev/open/geoleap/app/start_dsh.mjs
 
 ## 待完成
 
+- 把关的输出的质量很低，需要调整优化，是下一步优先要做的
 - 裁判段回写：分流按钮把 `=== 裁判` 段剪下后只显示在横幅，**还没回写到 `work/gatekeeper/<id>/direction.md` 末尾**（浏览器端写文件通道未验证）。
 - 打分角色未接（第三模型 glm-5.3-flash[1m]，scorer profile 待建）。
-- 插件改动要手动同步：web profile 里插件是 `file:` 依赖，pnpm 在 install 时**拷贝**进 `profiles/web/node_modules/`（不是软链），改了 `app/plugins/@geoleap/dsh-client-ui-review/` 后要么重跑 pnpm install（版本号变了才生效）、要么直接 `cp -R` 覆盖副本，然后重启 dsh + 刷新页面。
-- ~~新会话默认模型要手动选一次~~（已验证：新会话预选 deepseek-v4-flash，无需手动选）。
