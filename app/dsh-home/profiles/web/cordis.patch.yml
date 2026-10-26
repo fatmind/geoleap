@@ -1,0 +1,36 @@
+# GEOLeap 真实 web profile patch：hook 桥 + 把关面板/分流插件 + 默认模型。
+# 两个插件按验证过的 insert 形式挂载；激活失败只有一句报错，二分排查。
+- insert:
+    - id: hooks-claude-code
+      name: '@deepseek-ai/dsh-hooks-claude-code'
+      config:
+        configPath: /Users/shijian/dev/open/geoleap/app/hooks.json
+        defaultTimeoutMs: 600000
+    - id: ui-review
+      name: '@geoleap/dsh-client-ui-review'
+# 默认模型与 provider：settings.yaml 被 dsh 首次导入改名后会失效，必须在 profile patch 里配
+# （gate profile 同款配置，已验证可用）
+- id: llm-pi-ai
+  name: '@deepseek-ai/dsh-llm-pi-ai'
+  config:
+    providers:
+      zijie-tokenplan:
+        apiKeyEnv: ZIJIE_TOKENPLAN_API_KEY
+        api: anthropic-messages
+        baseURL: https://ark.cn-beijing.volces.com/api/plan
+        models:
+          - id: deepseek-v4-flash
+            name: deepseek-v4-flash
+          - id: kimi-k3
+            name: kimi-k3
+          - id: glm-5.3-flash[1m]
+            name: glm-5.3-flash[1m]
+- id: agent-default-model
+  name: '@deepseek-ai/dsh-agent-default-model'
+  config:
+    provider: zijie-tokenplan
+    model: deepseek-v4-flash
+- id: ui-settings-general
+  name: "@deepseek-ai/dsh-client-ui-settings-general"
+  config:
+    welcomeNoticeVersion: 2026-09-28.1

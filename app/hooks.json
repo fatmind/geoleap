@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash /Users/shijian/dev/open/geoleap/app/on_tool.sh"
+            "command": "/opt/homebrew/bin/node /Users/shijian/dev/open/geoleap/app/scripts/on_tool.mjs"
           }
         ]
       }
@@ -16,8 +16,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash /Users/shijian/dev/open/geoleap/app/gate_stop.sh",
-            "timeout": 480000
+            "command": "/opt/homebrew/bin/node /Users/shijian/dev/open/geoleap/app/scripts/gate_stop.mjs",
+            "timeout": 600
           }
         ]
       }

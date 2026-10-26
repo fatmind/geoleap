@@ -1,0 +1,11 @@
+# 运行时产物（hook 每轮写的日志/登记，dsh 自产数据），不进 git
+logs/
+dsh-home/.credentials.yaml
+dsh-home/logs/
+dsh-home/sessions/
+dsh-home/storages/
+dsh-home/settings.yaml.imported
+dsh-home/.anonymous-user-id
+dsh-home/profiles/*/node_modules/
+node_modules/
+.DS_Store

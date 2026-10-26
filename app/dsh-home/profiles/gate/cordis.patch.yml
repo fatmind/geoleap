@@ -1,0 +1,21 @@
+# 把关 profile：模型固定 kimi-k3（与 judge 验证 profile 相同配置）。
+# 故意不挂 dsh-hooks-claude-code：把关自己的会话不触发 Stop 把关，防止递归。
+# 每次 run_gatekeeper.sh 都是新 headless 会话，只带一条任务。
+- id: session-title-first-prompt-llm
+  disabled: true
+- id: llm-pi-ai
+  name: "@deepseek-ai/dsh-llm-pi-ai"
+  config:
+    providers:
+      zijie-tokenplan:
+        apiKeyEnv: ZIJIE_TOKENPLAN_API_KEY
+        api: anthropic-messages
+        baseURL: https://ark.cn-beijing.volces.com/api/plan
+        models:
+          - id: kimi-k3
+            name: kimi-k3
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: zijie-tokenplan
+    model: kimi-k3

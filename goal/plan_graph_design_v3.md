@@ -37,10 +37,13 @@ geoleap/
 │       ├── <id>/score.md      本轮打分
 │       └── metrics.md         一致率、错放率、错拦率
 ├── app/
-│   ├── dsh-home/              dsh 的工作约定与运行配置
-│   ├── plugins/               to_human 拦截插件、human_input 插件
-│   ├── hooks.json             dsh 事件配置
-│   └── watcher.ts             启动把关和打分，做 id 对齐
+│   ├── dsh-home/              dsh 的运行配置与会话存储（profiles/web、profiles/gate）
+│   ├── plugins/               把关面板+分流发送插件（dsh-client-ui-review）
+│   ├── hooks.json             dsh 事件配置（Stop→gate_stop.mjs、PostToolUse→on_tool.mjs）
+│   ├── gate_stop.mjs          to_human 拦截：写 round.md、起把关、等 direction.md 落盘
+│   ├── on_tool.mjs            登记 dsh 写过的文件，Stop 时汇总进 round.md
+│   ├── run_gatekeeper.mjs     把关 headless 会话启动器（kimi-k3）
+│   └── start_dsh.mjs          dsh web 启动器（白名单环境变量，剥离宿主注入）
 ├── lab/                       实验过程与原始证据；dsh 按节点新增，历史记录不篡改
 ├── human-idea/                人的独立想法
 └── human-test/                人的独立尝试
