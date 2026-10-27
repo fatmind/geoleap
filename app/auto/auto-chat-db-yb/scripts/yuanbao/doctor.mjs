@@ -1,39 +1,44 @@
-// 元宝 doctor：tab 在位、Quill 编辑器、发送按钮、模式按钮自检
-import { health, findTargets, activate, evalJS, exitErr } from '../common.mjs';
+// 元宝 doctor（relay 版）：relay 连接、扩展在线、tab 结构自检
+import { listTabs, evalTab, exitErr } from '../common.mjs';
 
-const healthRes = await health();
-if (!healthRes.connected) exitErr(`cdp-proxy 未连接 Chrome: ${JSON.stringify(healthRes)}`);
+let tabs;
+try {
+  tabs = await listTabs();
+} catch (e) {
+  exitErr(`relay 通道不可用: ${e.message}`);
+}
 
-const tabs = await findTargets('yuanbao.tencent.com');
-if (!tabs.length) exitErr('未找到元宝 tab，请先打开 yuanbao.tencent.com');
+const yb = tabs.filter((t) => (t.url || '').includes('yuanbao.tencent.com'));
+if (!yb.length) exitErr('Chrome 里没有元宝 tab——不代表失败：send 会自动新建前台 tab');
 
-const tab = tabs[0];
-await activate(tab.targetId);
-
-const { value } = await evalJS(tab.targetId, `(() => {
-  const q = document.querySelector('.ql-editor');
-  const send = document.querySelector('#yuanbao-send-btn');
-  const mode = document.querySelector('[data-thinking-mode-switcher-trigger]');
-  return JSON.stringify({
-    url: location.href,
-    visible: document.visibilityState,
-    quill: q ? { editable: q.getAttribute('contenteditable'), text: (q.textContent||'').slice(0,20) } : null,
-    sendBtn: send ? { disabledClass: /disabled/.test(send.className) } : null,
-    modeBtn: mode ? { text: (mode.textContent||'').trim(), active: getComputedStyle(mode).backgroundColor === 'rgba(0, 178, 89, 0.05)' } : null,
-  });
-})()`);
-const st = JSON.parse(value);
+const probe = yb.find((t) => t.active) || yb[0];
+let st = null;
+try {
+  st = JSON.parse(await evalTab(probe.id, `(() => {
+    const q = document.querySelector('.ql-editor');
+    const mode = document.querySelector('[data-thinking-mode-switcher-trigger]');
+    return JSON.stringify({
+      vis: document.visibilityState,
+      editor: !!q,
+      modeBtn: mode ? (mode.textContent||'').trim() : null,
+    });
+  })()`));
+} catch (e) {
+  exitErr(`探测元宝 tab 失败: ${e.message}`);
+}
 
 const problems = [];
-if (st.visible !== 'visible') problems.push('tab 不在前台');
-if (!st.quill) problems.push('找不到 Quill 编辑器 .ql-editor');
-if (!st.sendBtn) problems.push('找不到发送按钮 #yuanbao-send-btn');
+if (st.vis !== 'visible') problems.push(`探测 tab hidden（active=${probe.active}）——send 走「每轮新建前台 tab」架构，这不阻塞发送`);
+if (!st.editor) problems.push('找不到 Quill 编辑器 .ql-editor');
 if (!st.modeBtn) problems.push('找不到模式按钮 data-thinking-mode-switcher-trigger');
 
 console.log(JSON.stringify({
   ok: problems.length === 0,
-  targetId: tab.targetId,
-  url: st.url,
+  channel: 'relay(:3459)',
+  tabsSeen: yb.length,
+  probeTab: probe.id,
+  active: probe.active,
   mode: st.modeBtn,
   problems,
+  note: 'send 不依赖既有 tab：会 ensureActiveTab（复用 active 或新建前台 tab）',
 }, null, 1));

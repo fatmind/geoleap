@@ -1,86 +1,78 @@
-// auto-chat-db-yb 共享底层：HTTP 调 cdp-proxy（:3456）
-// 约定：所有请求 --noproxy 直连；/eval body 是裸 JS 表达式字符串
-const PROXY = 'http://127.0.0.1:3456';
+// auto-chat-db-yb 共享底层：走 chrome 扩展 relay（:3459），全程 JS，无 CDP
+// 架构（2026-10-27 定稿）：每轮发送新建前台 tab → 发送 → 抓取 → 关 tab。
+// 新 tab 天然是活动 tab（visible），避开「后台 tab rAF 冻结」「多窗口激活不了」两类故障；
+// 连续跑时复用刚建的活动 tab，闲置超时或 tab 失效则重建。
+const RELAY = 'http://127.0.0.1:3459';
 
-async function call(path, { method = 'GET', body } = {}) {
-  const res = await fetch(`${PROXY}${path}`, {
-    method,
-    body,
-    headers: method === 'POST' ? { 'Content-Type': 'text/plain' } : undefined,
+export async function relay(op, params = {}, timeoutMs = 20000) {
+  const res = await fetch(`${RELAY}/api/call`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ op, params, timeout: timeoutMs }),
   });
-  const text = await res.text();
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw new Error(`proxy 返回非 JSON (${res.status}): ${text.slice(0, 200)}`);
+  const data = await res.json();
+  if (data.error) throw new Error(`relay ${op}: ${data.error}`);
+  return data.result;
+}
+
+export async function listTabs(filter) {
+  const tabs = await relay('tab.list', {});
+  return filter ? tabs.filter((t) => (t.url || '').includes(filter)) : tabs;
+}
+
+// 找「可用的」工作 tab：active 且可见。找不到返回 null
+export async function findActiveTab(urlKeyword) {
+  const tabs = await listTabs(urlKeyword);
+  return tabs.find((t) => t.active) || null;
+}
+
+// 每轮入口：拿一个前台 tab。优先复用现有 active tab（先验证页面活着且可见），
+// 没有就 tab.create 新建前台 tab。返回 { tabId, fresh }
+export async function ensureActiveTab(urlKeyword, createUrl, healthCode) {
+  const existing = await findActiveTab(urlKeyword);
+  if (existing) {
+    try {
+      const r = await evalTab(existing.id, healthCode);
+      const st = JSON.parse(r);
+      if (st.vis === 'visible' && st.healthy) return { tabId: existing.id, fresh: false };
+    } catch { /* tab 失效，走新建 */ }
   }
-}
-
-export async function health() {
-  return call('/health');
-}
-
-export async function targets() {
-  return call('/targets');
-}
-
-// 按 URL 关键词找 targetId（返回全部匹配，含 url/title）
-export async function findTargets(urlKeyword) {
-  const list = await targets();
-  return list.filter((t) => (t.url || '').includes(urlKeyword));
-}
-
-// 激活 tab 到前台并等 visible（后台 tab rAF 冻结会导致输入/按钮全部失效，发送前必须）
-export async function activate(targetId, { timeoutMs = 5000 } = {}) {
-  await call(`/activate?target=${targetId}`);
-  const t0 = Date.now();
-  while (Date.now() - t0 < timeoutMs) {
-    const { value } = await evalJS(targetId, 'document.visibilityState');
-    if (value === 'visible') return true;
-    await sleep(200);
+  const created = await relay('tab.create', { url: createUrl, active: true });
+  // 等页面加载完
+  for (let i = 0; i < 30; i++) {
+    await sleep(500);
+    try {
+      const r = await evalTab(created.id, 'JSON.stringify({ready: document.readyState})');
+      if (JSON.parse(r).ready === 'complete') break;
+    } catch { /* 还没挂上 */ }
   }
-  throw new Error(`activate 后 tab 仍不可见 (targetId=${targetId})`);
+  return { tabId: created.id, fresh: true };
 }
 
-// 在页面执行 JS 表达式，返回 value
-export async function evalJS(targetId, expr) {
-  const res = await call(`/eval?target=${targetId}`, { method: 'POST', body: expr });
-  if (res.error) throw new Error(`eval 失败: ${res.error}`);
-  return res;
+export async function evalTab(tabId, code, timeoutMs = 20000) {
+  const r = await relay('page.eval', { tabId, code }, timeoutMs);
+  if (typeof r === 'string') return r;
+  if (r && r.error) throw new Error(`eval tab ${tabId}: ${r.error}`);
+  return r;
 }
 
-export async function ariaTree(targetId) {
-  const res = await fetch(`${PROXY}/aria-tree?target=${targetId}`);
-  return res.text();
-}
-
-// 真实鼠标点击（trusted 事件），body 是裸 CSS selector
-export async function clickAt(targetId, selector) {
-  return call(`/clickAt?target=${targetId}`, { method: 'POST', body: selector });
-}
+// 页面内小工具：pointer 事件序列（豆包菜单这类对纯 click 不响应的控件用）
+export const pointerSeqCode = (elExpr) => `(() => {
+  const el = ${elExpr};
+  if (!el) return 'no-el';
+  const o = {bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', isPrimary: true};
+  el.dispatchEvent(new PointerEvent('pointerdown', o));
+  el.dispatchEvent(new MouseEvent('mousedown', o));
+  el.dispatchEvent(new PointerEvent('pointerup', o));
+  el.dispatchEvent(new MouseEvent('mouseup', o));
+  el.dispatchEvent(new MouseEvent('click', o));
+  return 'ok';
+})()`;
 
 export function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-// 轮询直到 evalJS 返回 truthy 或超时；返回最后一次 value
-export async function waitFor(targetId, expr, { timeoutMs = 30000, intervalMs = 500 } = {}) {
-  const t0 = Date.now();
-  let last;
-  while (Date.now() - t0 < timeoutMs) {
-    try {
-      const { value } = await evalJS(targetId, expr);
-      last = value;
-      if (value) return value;
-    } catch (e) {
-      last = String(e.message || e);
-    }
-    await sleep(intervalMs);
-  }
-  return last;
-}
-
-// 命令行 --key value / --flag 解析
 export function parseArgs(argv) {
   const out = { _: [] };
   for (let i = 0; i < argv.length; i++) {
