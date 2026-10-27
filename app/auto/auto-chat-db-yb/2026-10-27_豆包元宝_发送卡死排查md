@@ -1,0 +1,61 @@
+# 2026-10-27 豆包+元宝_轮3发送卡死排查与链路打通
+
+> n-4 复测环境修复记录。轮3 豆包/元宝都发不出去，本次排查找到根因并全程验证通过，顺带把模式切换也脚本化了。
+
+## 轮3 卡死根因（实锤）
+
+**tab 在后台时，页面 rAF 被冻结 → React 状态不 flush → 输入永远不同步、发送按钮永远 disabled，任何点击都无效。**
+
+证据链：
+
+1. 后台 tab 里 `document.visibilityState === "hidden"`，挂 rAF 计数器 3 秒只跑 1 次（前台约 180 次）。
+2. 后台 tab 往 textarea/编辑器打字后（PM textContent 和 textarea.value 都有文本），`[data-testid=chat_input_send_button]` 始终 `disabled:true`。此时 JS click、CDP 真实 clickAt、原生 value setter + input 事件全部无效——不是事件不可信，是 React 状态根本没更新，按钮按 disabled 处理。
+3. 把 tab 激活到前台（`Target.activateTarget`）后，同样的 `Input.insertText` 输入 → 按钮 `disabled:false` → clickAt 点击 → 消息发出（URL 变新会话 id、编辑器清空、回复出现）。同一 tab 前后台表现完全不同，且重复验证了两遍。
+4. 有个插曲：后台 tab 里滞留的 "hi" 在激活瞬间 React 状态 flush，之前失败的点击生效、消息发出（14:48 的 hi 就是这么出现的）。**教训：后台 tab 里做过的输入/点击，激活后可能突然生效，造成重复发送。**
+
+## 修复：cdp-proxy 加 /activate
+
+`wc3-mono/webclaw3/scripts/cdp-proxy.mjs`（已同步 `~/.workbuddy/skills/webclaw3/scripts/`）新增：
+
+```
+GET /activate?target=<targetId>
+```
+
+内部走 `Target.activateTarget`（复用 proxy 已授权的长连接，不触发新授权弹窗），并轮询 `visibilityState` 直到 visible（最多 3s）。整夜循环的正确姿势：每轮开始先 activate 目标 tab，做完再切下一个。
+
+## 验证过的完整链路（每步都已跑通）
+
+### 通用前置
+
+1. 走 cdp-proxy `:3456`，不直连 9222。
+2. curl 一律加 `--noproxy '*'`（WorkBuddy 环境注入 HTTP_PROXY，会把 127.0.0.1 请求发给 53083 导致 connection refused）。
+3. `/eval` 的 body 是裸 JS 表达式（不能包 JSON），含中文/引号的写到文件再 `--data-binary @file`。
+4. 页面导航后 aria ref 过期，要重新拉 `/aria-tree`。
+
+### 豆包（doubao.com）
+
+- 编辑器：tiptap ProseMirror，aria 树里首页是 `textbox: 發送訊息或按住空格說話...`，会话页是空 `paragraph`。
+- 输入：`POST /type-aria {role:"paragraph"|"textbox", name:"", text}`（底层 CDP Input.insertText，PM 状态同步）。
+- 发送：`POST /clickAt`，body 裸 selector `[data-testid="chat_input_send_button"]`。
+- 发送成功判定：编辑器清空 + URL 变 `/chat/<新id>`；回复要等 10~90s（專家搜索 21 篇要 2 分钟+），别用 3s 内无响应判失败。
+- 模式切换（新会话必须重选，不持久化）：
+  1. clickAt `[data-testid="chat_input_action_model"]` 打开菜单（JS click 也能开，但统一走 clickAt）。
+  2. 给目标选项（`span` 文本为 快速/專家，y<720 区分菜单项与按钮本体）的可点击 DIV（`div.h-38`）打临时属性 `data-wc3-mode-opt=quick|expert`。
+  3. clickAt 该属性选择器，然后移除临时属性。
+  4. 校验：按钮文本变成目标模式。
+- 本次 E2E：專家模式发送 Q3「澎程Max后排太硬了坐着累，怎么改善？」→ 已完成思考參考 21 篇資料，正常输出。
+
+### 元宝（yuanbao.tencent.com）
+
+- 编辑器：Quill `.ql-editor`（contenteditable div），不在 aria textbox 里，aria 树里是空 `paragraph`。
+- 输入：先 `q.focus()`（或 type-aria 内部 focus），type-aria 的 Input.insertText 直接进 Quill 内部模型（前台 tab 下同步正常，之前轮3 失败同样是后台 tab rAF 冻结导致）。
+- 发送：`POST /clickAt`，body 裸 selector `#yuanbao-send-btn`（div，aria-label=發送；空编辑器时类名带 `SendButton_disabled__*`）。
+- 发送成功判定：编辑器清空 + 会话列表顶部出现新会话 + 页面出现回复文本。
+- 模式切换：`[data-thinking-mode-switcher-trigger]` 按钮即「深度思考/快速回答」当前态（按钮文本就是模式名；激活时背景 `rgba(0,178,89,0.05)` 绿色）。JS click 触发按钮 → 下拉浮层（`div.z-[2500]`）→ 点「快速回答」或「深度思考」选项（选项是 button，JS click 可选中）→ 校验按钮文本与背景色。
+- 本次 E2E：深度思考发 hi（回复带「已深度思考(耗時1秒)」）、快速回答发 hi2（直接秒回），都成功。
+
+## 与旧踩坑记录的修正对照
+
+1. 轮2 记录「模型选择未持久化，本轮实际以快速发送」——用户确认：專家/快速是按会话选择的，新会话必须重选，不是持久化 bug。skill 里每次新会话发送前都要设置并校验模式。
+2. 轮2 记录「点击后 30-60s 才观察到新会话 URL」——对，验证发送成功要等 URL/编辑器清空，但要配合前台 tab；轮3 失败与等待时间无关，是 rAF 冻结。
+3. 「豆包输入后按钮 disabled=false 但点击不触发」——当时读的按钮状态来自隐藏 PM 结构对应的另一套按钮实例（后台 tab 里 React 状态停更，读到的 disabled:false 是过期渲染）。以后判断按钮状态一律以前台 tab + 当前 DOM 为准。

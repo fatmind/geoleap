@@ -26,24 +26,23 @@ geoleap/
 │   ├── versions/              每个批准过的版本一份快照
 │   └── brief/                 dsh 的改图提案，等人批
 ├── work/
-│   ├── discuss/<id>/          一轮 = 拦截一次给人的输出
-│   │   └── round.md           本轮对话：dsh 给人的输出原文 + 人的回复（已去掉"裁判"段）
-│   ├── gatekeeper/
-│   │   ├── prompt/            把关自身及其版本（结构待定）
-│   │   └── <id>/
-│   │       ├── direction.md   把关的判断；人回复后，末尾追加人对把关的点评（"裁判"段）
-│   │       └── read_log.jsonl 把关读了哪些文件
-│   └── scorer/
-│       ├── <id>/score.md      本轮打分
-│       └── metrics.md         一致率、错放率、错拦率
+│   ├── discuss/<session>/turn-N/
+│   │   └── round.md           一轮 = 人一次输入到 dsh 完整回复；本轮原文（人类输入 + dsh 输出）
+│   ├── gatekeeper/<session>/
+│   │   ├── turn-N/direction.md 把关的判断；人回复后，末尾追加人对把关的点评（"裁判"段）
+│   │   └── index.json         本会话轮次索引（面板数据源，失败轮指向 error.md）
+│   └── scorer/                打分（预留）：<id>/score.md + metrics.md（一致率、错放率、错拦率）
 ├── app/
-│   ├── dsh-home/              dsh 的运行配置与会话存储（profiles/web、profiles/gate）
-│   ├── plugins/               把关面板+分流发送插件（dsh-client-ui-review）
-│   ├── hooks.json             dsh 事件配置（Stop→gate_stop.mjs、PostToolUse→on_tool.mjs）
-│   ├── gate_stop.mjs          to_human 拦截：写 round.md、起把关、等 direction.md 落盘
-│   ├── on_tool.mjs            登记 dsh 写过的文件，Stop 时汇总进 round.md
-│   ├── run_gatekeeper.mjs     把关 headless 会话启动器（kimi-k3）
-│   └── start_dsh.mjs          dsh web 启动器（白名单环境变量，剥离宿主注入）
+│   ├── README.md              设计说明（架构图、一轮流程、启动、自测）
+│   ├── hooks.json             dsh 事件配置（Stop→scripts/gate_stop.mjs、PostToolUse→scripts/on_tool.mjs）
+│   ├── start.mjs              dsh web 启动器（白名单环境变量，剥离宿主注入）
+│   ├── gatekeeper/
+│   │   └── prompt.md          把关提示词（定位：人的分身，判断锚定验收标准）
+│   ├── scripts/               hook 与进程脚本（gate_stop.mjs 两段式拦截、gate_index.mjs 面板索引、on_tool.mjs 写文件登记、run_gatekeeper.mjs 把关启动器）
+│   ├── plugins/               把关面板+分流发送插件（@geoleap/dsh-client-ui-review）
+│   ├── auto/                  自动化操作经验（dsh-web-driving.md）
+│   ├── logs/                  hook 每轮运行时产物（gitignore）
+│   └── dsh-home/              dsh 的运行配置与会话存储（profiles/web、profiles/gate；自产数据 gitignore）
 ├── lab/                       实验过程与原始证据；dsh 按节点新增，历史记录不篡改
 ├── human-idea/                人的独立想法
 └── human-test/                人的独立尝试

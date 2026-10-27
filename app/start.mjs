@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // dsh web profile 启动器：白名单环境变量（剥离宿主注入的 CODEBUDDY_*/QODER_*/NODE_OPTIONS 等），
 // 从 dsh-home/.credentials.yaml 注入 key，起 web 界面。
-// 用法：node start_dsh.mjs   （在用户自己的终端跑即可，脚本自身保证环境干净）
+// 用法：node start.mjs   （在用户自己的终端跑即可，脚本自身保证环境干净）
 import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";

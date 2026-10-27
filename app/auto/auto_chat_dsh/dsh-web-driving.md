@@ -46,6 +46,9 @@
 
 ## 坑清单
 
+- **CDP 包装服务的 /eval 和 /clickAt 吃裸 body**：`POST /eval` 直接放 JS 表达式（引号包裹的 JSON 字符串会被当字符串字面量求值，原样返回），`POST /clickAt` 直接放 CSS 选择器。要放 JSON 的只有 `/click-aria`、`/type-aria`。
+- **点击发送按钮以 DOM click 为准**：`clickAt` 按坐标点 `button[aria-label="发送消息"]` 实测没触发提交（页面无反应），`el.click()` 一次就发出。click-aria 的 ref 每次快照会重排，跨请求复用 ref 会点错元素。
+- **改输入框内容优先 type-aria**：`execCommand("insertText")` 写进 DOM 后点发送不生效（React 状态没拿到文本）；`type-aria` 带真实键盘事件，会追加到现有内容后面，重复跑会出现多份同文。
 - **扩展闪断**：relay 偶发 `Extension disconnected`，等几秒重试即可；CDP 通道独立，flash 时仍可用。
 - **后台 tab eval 超时**：relay `page.eval` 对非激活 tab 可能 30s 超时——先激活 tab（见上）或改走 CDP。
 - **React tab 点击**：`[role=tab]` 用 `.click()` 或 `dispatchEvent(new MouseEvent("click",{bubbles:true}))` 都能切。

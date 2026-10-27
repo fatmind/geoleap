@@ -63,7 +63,7 @@ if (!fs.existsSync(BIN)) {
 }
 
 // 提示词：模板 + round/direction 路径
-const template = fs.readFileSync(path.join(APP, "gatekeeper-prompt.md"), "utf8");
+const template = fs.readFileSync(path.join(APP, "gatekeeper", "prompt.md"), "utf8");
 const prompt = template
   .replaceAll("{ROUND_PATH}", path.relative(PROJECT, ROUND_PATH))
   .replaceAll("{DIRECTION_PATH}", path.relative(PROJECT, DIRECTION_PATH));
